@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>NIGHT CINEMA</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif;padding-bottom:90px}
+header{padding:22px 18px 12px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+.logo span{color:#e50935}
+.sub{font-size:11px;color:#888;margin-top:5px}
+button,input{font:inherit}
+.search{margin:12px 18px 20px}
+.search input{width:100%;padding:15px;border:1px solid #292929;border-radius:13px;background:#171717;color:white;outline:none}
+h2{font-size:19px;margin:22px 18px 14px}
+.hero{margin:0 18px;padding:24px 20px;border-radius:18px;background:linear-gradient(120deg,#350b18,#130b10 65%,#090909);min-height:145px;display:flex;flex-direction:column;justify-content:center}
+.hero small{color:#ff849d}
+.hero h1{font-size:25px;margin:10px 0}
+.hero p{font-size:12px;color:#c7aeb4;margin:0}
+.categories{display:flex;gap:9px;overflow:auto;padding:0 18px 5px}
+.categories button{white-space:nowrap;border:1px solid #333;background:#171717;color:#ccc;padding:10px 15px;border-radius:20px}
+.categories button.active{background:#e50935;border-color:#e50935;color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:0 18px}
+.movie{min-width:0;cursor:pointer}
+.poster{width:100%;aspect-ratio:2/3;background:#1c1c1c;border-radius:12px;overflow:hidden;position:relative}
+.poster img{width:100%;height:100%;object-fit:cover}
+.movie-title{font-size:13px;font-weight:bold;margin-top:9px;line-height:1.35}
+.movie-year{font-size:11px;color:#888;margin-top:5px}
+.empty{padding:30px 18px;color:#888;text-align:center;grid-column:1/-1}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #292929;display:flex;justify-content:space-around;padding:12px 4px calc(12px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:#888;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}
+nav button.active{color:#ff3158}
+nav b{font-size:21px}
+.page{display:none}
+.page.active{display:block}
+.panel{margin:15px 18px;padding:20px;background:#171717;border:1px solid #292929;border-radius:15px}
+.panel h3{margin:0 0 8px}
+.panel p{font-size:13px;color:#aaa;line-height:1.5}
+.action{width:100%;padding:14px;background:#e50935;color:white;border:0;border-radius:12px;font-weight:bold;margin-top:10px}
+.secondary{background:#292929}
+.modal{display:none;position:fixed;inset:0;background:#000e;z-index:10;overflow:auto;padding:30px 18px}
+.modal.show{display:block}
+.modal-content{max-width:450px;margin:auto;background:#171717;border-radius:18px;padding:18px}
+.modal img{width:145px;border-radius:10px;display:block;margin:auto}
+.close{float:right;background:#333;color:white;border:0;padding:9px 13px;border-radius:9px}
+.muted{color:#999;font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <div class="logo">NIGHT <span>CINEMA</span></div>
+  <div class="sub">YOUR NIGHT. YOUR MOVIE.</div>
+ </div>
+ <div>🌙</div>
+</header>
+
+<div class="search">
+ <input id="search" placeholder="🔎 Найти фильм или сериал...">
+</div>
+
+<section id="home" class="page active">
+ <div class="hero">
+  <small>ТВОЙ НОЧНОЙ КИНОТЕАТР</small>
+  <h1>Время смотреть кино.</h1>
+  <p>Выбирай фильм и наслаждайся вечером.</p>
+ </div>
+
+ <h2>Категории</h2>
+ <div class="categories" id="categories">
+  <button class="active" data-genre="">Все</button>
+  <button data-genre="action">Боевики</button>
+  <button data-genre="comedy">Комедии</button>
+  <button data-genre="horror">Ужасы</button>
+  <button data-genre="drama">Драмы</button>
+ </div>
+
+ <h2 id="catalogTitle">Популярное</h2>
+ <div class="grid" id="movies">
+  <div class="empty">Загружаем кино...</div>
+ </div>
+</section>
+
+<section id="favoritesPage" class="page">
+ <h2>⭐ Избранное</h2>
+ <div class="grid" id="favorites"></div>
+</section>
+
+<section id="watchPage" class="page">
+ <div class="panel">
+  <h2 style="margin:0 0 12px">🍿 Совместный просмотр</h2>
+  <p>Создавай комнаты, приглашай друзей и смотрите кино вместе.</p>
+  <button class="action" onclick="createRoom()">＋ Создать комнату</button>
+  <button class="action secondary" onclick="joinRoom()">Войти по коду</button>
+  <div id="roomInfo"></div>
+ </div>
+</section>
+
+<section id="profilePage" class="page">
+ <div class="panel">
+  <h2 style="margin:0 0 12px">🌙 NIGHT CINEMA</h2>
+  <p>Твой личный ночной кинотеатр.</p>
+  <p>Версия приложения: 1.0</p>
+ </div>
+</section>
+
+<nav>
+ <button class="active" onclick="showPage('home',this)"><b>⌂</b>Главная</button>
+ <button onclick="showPage('favoritesPage',this)"><b>♡</b>Избранное</button>
+ <button onclick="showPage('watchPage',this)"><b>🍿</b>Вместе</button>
+ <button onclick="showPage('profilePage',this)"><b>☻</b>Профиль</button>
+</nav>
+
+<div class="modal" id="modal">
+ <div class="modal-content">
+  <button class="close" onclick="closeModal()">Закрыть ✕</button>
+  <div style="clear:both;height:15px"></div>
+  <img id="detailPoster" src="" alt="">
+  <h2 id="detailTitle" style="text-align:center"></h2>
+  <p id="detailInfo" class="muted"></p>
+  <button class="action" id="favoriteButton">♡ В избранное</button>
+  <p class="muted">Доступность просмотра зависит от легальных видеосервисов и региона. Каталог сам по себе не предоставляет права на показ фильмов.</p>
+ </div>
+</div>
+
+<script>
+const tg=window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+const API='https://api.streamx.qzz.io';
+let movies=[];
+let favorites=JSON.parse(localStorage.getItem('night_favorites')||'[]');
+let currentGenre='';
+let currentMovie=null;
+let currentList='';
+
+const $=id=>document.getElementById(id);
+
+function getId(m){
+ return String(m.imdb_id||m.id||m.behaviorHints?.defaultVideoId||'');
+}
+
+function posterUrl(m){
+ const id=getId(m);
+ return id?`${API}/img/poster/medium/${encodeURIComponent(id)}/img`:'';
+}
+
+function showPage(id,button){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+ if(id==='favoritesPage')renderFavorites();
+}
+
+function makeCard(m){
+ const card=document.createElement('div');
+ card.className='movie';
+ const poster=document.createElement('div');
+ poster.className='poster';
+ const img=document.createElement('img');
+ img.loading='lazy';
+ img.alt=m.name||'Постер';
+ img.src=posterUrl(m);
+ img.onerror=()=>{
+  img.remove();
+  poster.textContent='🌙';
+  poster.style.display='grid';
+  poster.style.placeItems='center';
+  poster.style.fontSize='35px';
+ };
+ poster.appendChild(img);
+ const title=document.createElement('div');
+ title.className='movie-title';
+ title.textContent=m.name||m.title||'Без названия';
+ const year=document.createElement('div');
+ year.className='movie-year';
+ year.textContent=m.releaseInfo||'';
+ card.append(poster,title,year);
+ card.onclick=()=>openMovie(m);
+ return card;
+}
+
+function render(list,target){
+ target.innerHTML='';
+ if(!list.length){
+  target.innerHTML='<div class="empty">Пока здесь пусто</div>';
+  return;
+ }
+ list.forEach(m=>target.appendChild(makeCard(m)));
+}
+
+async function loadMovies(){
+ $('movies').innerHTML='<div class="empty">Загружаем каталог...</div>';
+ try{
+  const url=currentGenre
+   ?`${API}/catalog/movie/top?genre=${encodeURIComponent(currentGenre)}&skip=0`
+   :`${API}/catalog/movie/top?skip=0`;
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('API error');
+  const data=await response.json();
+  movies=data.metas||data.results||data.items||[];
+  render(movies,$('movies'));
+ }catch(e){
+  $('movies').innerHTML='<div class="empty">Не удалось загрузить каталог. Попробуй обновить страницу.</div>';
+ }
+}
+
+function renderFavorites(){
+ const list=movies.filter(m=>favorites.includes(getId(m)));
+ render(list,$('favorites'));
+}
+
+function openMovie(m){
+ currentMovie=m;
+ $('detailTitle').textContent=m.name||m.title||'Фильм';
+ $('detailInfo').textContent='Год: '+(m.releaseInfo||'не указан')+'. Информация о фильме загружена из каталога.';
+ $('detailPoster').src=posterUrl(m);
+ $('favoriteButton').textContent=favorites.includes(getId(m))?'♥ Убрать из избранного':'♡ В избранное';
+ $('favoriteButton').onclick=toggleFavorite;
+ $('modal').classList.add('show');
+}
+
+function closeModal(){
+ $('modal').classList.remove('show');
+}
+
+function toggleFavorite(){
+ if(!currentMovie)return;
+ const id=getId(currentMovie);
+ if(favorites.includes(id))favorites=favorites.filter(x=>x!==id);
+ else favorites.push(id);
+ localStorage.setItem('night_favorites',JSON.stringify(favorites));
+ $('favoriteButton').textContent=favorites.includes(id)?'♥ Убрать из избранного':'♡ В избранное';
+}
+
+$('categories').addEventListener('click',e=>{
+ const btn=e.target.closest('button');
+ if(!btn)return;
+ document.querySelectorAll('#categories button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ currentGenre=btn.dataset.genre;
+ loadMovies();
+});
+
+let searchTimer;
+$('search').addEventListener('input',()=>{
+ clearTimeout(searchTimer);
+ searchTimer=setTimeout(searchMovies,450);
+});
+
+async function searchMovies(){
+ const q=$('search').value.trim();
+ if(!q){loadMovies();return}
+ $('catalogTitle').textContent='Результаты поиска';
+ $('movies').innerHTML='<div class="empty">Ищем...</div>';
+ try{
+  const r=await fetch(`${API}/search?q=${encodeURIComponent(q)}&type=movie`);
+  const data=await r.json();
+  render(data.metas||[], $('movies'));
+ }catch(e){
+  $('movies').innerHTML='<div class="empty">Ошибка поиска</div>';
+ }
+}
+
+function createRoom(){
+ const code='NIGHT-'+Math.random().toString(36).slice(2,7).toUpperCase();
+ $('roomInfo').innerHTML=`
+ <div style="background:#292929;padding:16px;border-radius:12px;margin-top:18px">
+ <b>🌙 Комната создана</b>
+ <p>Код приглашения:</p>
+ <h2>${code}</h2>
+ <button class="action" onclick="copyRoom('${code}')">Скопировать код</button>
+ <p class="muted">Это пока демонстрационная комната. Для подключения друзей потребуется серверная система комнат.</p>
+ </div>`;
+}
+
+function copyRoom(code){
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(code);
+  tg?.showPopup?.({message:'Код скопирован!'});
+ }
+}
+
+function joinRoom(){
+ const code=prompt('Введи код комнаты:');
+ if(code)alert('Подключение комнат появится после настройки сервера.');
+}
+
+loadMovies();
+</script>
+</body>
+</html>
