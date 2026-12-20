@@ -201,7 +201,7 @@ nav b{font-size:21px}
 <div class="profile-stat"><strong id="favoriteCount">0</strong><span>Избранное</span></div>
 <div class="profile-stat"><strong id="roomCount">0</strong><span>Комнаты</span></div>
 </div>
-<p class="profile-version">NIGHT CINEMA • Версия 3.5</p>
+<p class="profile-version">NIGHT CINEMA • Версия 3.6</p>
 <p id="userStatus">Проверяем подключение...</p>
 <button class="action" onclick="showPage('settingsPage',document.querySelectorAll('nav button')[4])">⚙️ Настройки приложения</button>
 </div>
@@ -244,7 +244,7 @@ nav b{font-size:21px}
 <div class="panel">
 <h3>ℹ️ О приложении</h3>
 <div class="setting-row"><div><div class="setting-name">Название</div><div class="setting-description">NIGHT CINEMA</div></div></div>
-<div class="setting-row"><div><div class="setting-name">Версия</div><div class="setting-description">3.5</div></div></div>
+<div class="setting-row"><div><div class="setting-name">Версия</div><div class="setting-description">3.6</div></div></div>
 <div class="setting-row"><div><div class="setting-name">Каталог</div><div class="setting-description">StreamX API</div></div></div>
 </div>
 <div class="panel">
@@ -626,7 +626,64 @@ return;
 filtered.forEach(item=>target.appendChild(makeCard(item,type)));
 }
 
-/* FIXED DETAILS LOADER */
+/* ПЕРЕВОД ОПИСАНИЙ НА РУССКИЙ */
+
+async function translateDescription(text){
+if(!text)return '';
+
+const original=text.trim();
+if(!original)return '';
+
+/* Если описание уже на русском, оставляем его как есть */
+if(/[А-Яа-яЁё]/.test(original))return original;
+
+/* Проверяем сохранённый перевод */
+const cacheKey='night_translation_'+encodeURIComponent(original.slice(0,100));
+
+try{
+const cached=localStorage.getItem(cacheKey);
+if(cached)return cached;
+}catch(e){}
+
+/* Переводим текст через MyMemory */
+try{
+const limitedText=original.slice(0,4500);
+const url='https://api.mymemory.translated.net/get?q='+
+encodeURIComponent(limitedText)+'&langpair=en|ru';
+
+const response=await fetch(url);
+if(!response.ok)throw new Error('Translation service unavailable');
+
+const data=await response.json();
+const translated=data?.responseData?.translatedText;
+
+if(!translated||data.responseStatus!==200){
+throw new Error('Translation failed');
+}
+
+/* Декодируем HTML-символы в ответе переводчика */
+const decoder=document.createElement('textarea');
+decoder.innerHTML=translated;
+const result=decoder.value.trim();
+
+/* Не сохраняем пустой или неудачный перевод */
+if(!result||!/[А-Яа-яЁё]/.test(result)){
+throw new Error('Russian translation not found');
+}
+
+try{
+localStorage.setItem(cacheKey,result);
+}catch(e){}
+
+return result;
+
+}catch(error){
+console.warn('Translation error:',error);
+return 'Не удалось перевести описание. Попробуй открыть страницу ещё раз позже.';
+}
+}
+
+/* ЗАГРУЗКА ИНФОРМАЦИИ О ФИЛЬМЕ */
 
 async function loadMovieDetails(m,type){
 const request=++detailRequestNumber;
@@ -671,8 +728,16 @@ m.description,
 m.overview
 );
 
-$('detailDescription').textContent=
-description||'Описание для этого фильма пока недоступно.';
+if(description){
+$('detailDescription').textContent='Переводим описание...';
+const translated=await translateDescription(description);
+
+if(request!==detailRequestNumber||!currentMovie||getId(currentMovie)!==id)return;
+
+$('detailDescription').textContent=translated;
+}else{
+$('detailDescription').textContent='Описание для этого фильма пока недоступно.';
+}
 
 const imdb=scores?.imdb?.rating;
 const rotten=scores?.rottenTomatoes?.critics?.score;
