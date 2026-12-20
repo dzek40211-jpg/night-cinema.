@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -118,6 +117,12 @@ nav b{font-size:21px}
 .light-theme .detail-hero:before{background:linear-gradient(0deg,rgba(0,0,0,.9),rgba(0,0,0,.15))}
 .light-theme .chip{background:#eee;color:#333;border-color:#ddd}
 .light-theme .detail-rating{background:#eee}
+.archive-result{background:#242424;border:1px solid #393939;border-radius:12px;padding:13px;margin-top:10px}
+.archive-result strong{display:block;font-size:13px}
+.archive-result small{display:block;color:#aaa;margin-top:6px}
+.archive-result button{margin-top:10px}
+.archive-note{font-size:11px;color:#999;line-height:1.5;margin-top:12px}
+.light-theme .archive-result{background:#eee;border-color:#ddd}
 </style>
 </head>
 <body>
@@ -202,7 +207,7 @@ nav b{font-size:21px}
 <div class="profile-stat"><strong id="favoriteCount">0</strong><span>Избранное</span></div>
 <div class="profile-stat"><strong id="roomCount">0</strong><span>Комнаты</span></div>
 </div>
-<p class="profile-version">NIGHT CINEMA • Версия 3.8</p>
+<p class="profile-version">NIGHT CINEMA • Версия 3.9</p>
 <p id="userStatus">Проверяем подключение...</p>
 <button class="action" onclick="showPage('settingsPage',document.querySelectorAll('nav button')[4])">⚙️ Настройки приложения</button>
 </div>
@@ -226,11 +231,11 @@ nav b{font-size:21px}
 <div class="panel">
 <h3>🎬 Просмотр</h3>
 <div class="setting-row">
-<div><div class="setting-name">Автоматическое продолжение</div><div class="setting-description">Настройка сохранена локально. Плеер использует тестовое видео.</div></div>
+<div><div class="setting-name">Автоматическое продолжение</div><div class="setting-description">Встроенный плеер Internet Archive</div></div>
 <label class="toggle"><input type="checkbox" id="autoplaySetting"><span></span></label>
 </div>
 <div class="setting-row">
-<div><div class="setting-name">Качество видео</div><div class="setting-description">Зависит от тестового видеопотока</div></div>
+<div><div class="setting-name">Качество видео</div><div class="setting-description">Управляется видеосервисом</div></div>
 <select class="setting-select" disabled><option>Автоматически</option></select>
 </div>
 </div>
@@ -245,8 +250,9 @@ nav b{font-size:21px}
 <div class="panel">
 <h3>ℹ️ О приложении</h3>
 <div class="setting-row"><div><div class="setting-name">Название</div><div class="setting-description">NIGHT CINEMA</div></div></div>
-<div class="setting-row"><div><div class="setting-name">Версия</div><div class="setting-description">3.8</div></div></div>
+<div class="setting-row"><div><div class="setting-name">Версия</div><div class="setting-description">3.9</div></div></div>
 <div class="setting-row"><div><div class="setting-name">Каталог</div><div class="setting-description">StreamX API</div></div></div>
+<div class="setting-row"><div><div class="setting-name">Видеопоиск</div><div class="setting-description">Internet Archive</div></div></div>
 </div>
 <div class="panel">
 <h3>♻️ Сброс настроек</h3>
@@ -292,14 +298,16 @@ nav b{font-size:21px}
 
 <div class="panel" id="playerPanel" style="display:none">
 <h3>🎬 NIGHT PLAYER</h3>
-<div class="player" id="playerContainer">
-<video id="nightVideo" controls playsinline preload="metadata">
-<source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
-Твой браузер не поддерживает воспроизведение видео.
-</video>
+<p class="muted">Поиск бесплатных материалов с указанной лицензией или общественным достоянием.</p>
+<button class="action" onclick="findArchiveVersions()">🔎 Найти фильм для просмотра</button>
+<div id="archiveStatus" class="status">Ожидание поиска...</div>
+<div id="archiveResults"></div>
+<div id="archivePlayer" style="display:none;margin-top:15px">
+<iframe id="archiveFrame" title="Видеоплеер Internet Archive" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000" allow="autoplay; fullscreen" allowfullscreen></iframe>
+<p class="muted" id="archiveTitle"></p>
+<button class="action secondary" onclick="closeArchivePlayer()">Закрыть плеер</button>
 </div>
-<p class="muted">Тестовый ролик для проверки NIGHT PLAYER. Это демонстрационное видео, а не фильм из каталога.</p>
-<div id="videoStatus" class="status">Готов к воспроизведению.</div>
+<p class="archive-note">Информация о лицензии берётся из метаданных Internet Archive и не является независимой юридической проверкой прав. Доступность воспроизведения зависит от конкретного материала.</p>
 </div>
 </section>
 
@@ -317,7 +325,6 @@ tg?.ready();
 tg?.expand();
 
 const API='https://api.streamx.qzz.io';
-const TEST_VIDEO='https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
 
 const firebaseConfig={
 apiKey:"AIzaSyD-CfHcAPshWBdXyaRfHQwQxIbIiJlJmXI",
@@ -340,6 +347,7 @@ let favorites=JSON.parse(localStorage.getItem('night_favorites')||'[]');
 let visitedRooms=JSON.parse(localStorage.getItem('night_visited_rooms')||'[]');
 let currentGenre='',currentMovie=null,currentType='movie';
 let searchTimer,requestNumber=0,detailRequestNumber=0,previousPage='home';
+let archiveRequestNumber=0;
 
 const $=id=>document.getElementById(id);
 
@@ -717,49 +725,152 @@ renderCast(credits||{});
 renderSimilar(similar||{},type);
 }
 
-/* NIGHT PLAYER */
+/* NIGHT PLAYER — INTERNET ARCHIVE */
 
 function startPlayer(){
+if(!currentMovie){
+alert('Сначала выбери фильм.');
+return;
+}
 const panel=$('playerPanel');
-const video=$('nightVideo');
 panel.style.display='block';
 panel.scrollIntoView({behavior:'smooth',block:'start'});
-if(!video)return;
-
-if(video.currentSrc!==TEST_VIDEO){
-video.src=TEST_VIDEO;
-video.load();
-}
-
-$('videoStatus').textContent='Нажми Play, чтобы запустить тестовый ролик.';
-
-if(settings.autoplay){
-const promise=video.play();
-if(promise&&promise.catch){
-promise.catch(()=>{
-$('videoStatus').textContent='Нажми Play для запуска видео.';
-});
-}
-}
+$('archiveResults').innerHTML='';
+$('archivePlayer').style.display='none';
+$('archiveStatus').textContent='Нажми кнопку поиска, чтобы найти доступные материалы.';
 }
 
 function stopPlayer(){
-const video=$('nightVideo');
-if(video&&!video.paused)video.pause();
+closeArchivePlayer();
 }
 
-$('nightVideo').addEventListener('playing',()=>{
-$('videoStatus').textContent='▶ Видео воспроизводится';
+function closeArchivePlayer(){
+$('archiveFrame').src='about:blank';
+$('archivePlayer').style.display='none';
+}
+
+function hasAllowedRights(item){
+const license=String(item.licenseurl||'').toLowerCase();
+const rights=String(item.rights||'').toLowerCase();
+
+const creativeCommons=
+license.includes('creativecommons.org/licenses/')||
+license.includes('creativecommons.org/publicdomain/');
+
+const publicDomain=
+rights.includes('public domain')||
+rights.includes('public-domain')||
+rights.includes('общественное достояние')||
+license.includes('creativecommons.org/publicdomain/');
+
+return creativeCommons||publicDomain;
+}
+
+async function findArchiveVersions(){
+if(!currentMovie)return;
+
+const request=++archiveRequestNumber;
+const title=currentMovie.name||currentMovie.title||'';
+if(!title)return;
+
+$('archiveStatus').textContent='Ищем материалы в Internet Archive...';
+$('archiveResults').innerHTML='';
+closeArchivePlayer();
+
+try{
+const query='mediatype:movies AND title:"'+
+title.replace(/["\\]/g,' ')+'"';
+
+const params=new URLSearchParams({
+q:query,
+output:'json',
+rows:'20',
+page:'1'
 });
-$('nightVideo').addEventListener('pause',()=>{
-$('videoStatus').textContent='Ⅱ Видео на паузе';
+
+['identifier','title','year','licenseurl','rights'].forEach(field=>{
+params.append('fl[]',field);
 });
-$('nightVideo').addEventListener('ended',()=>{
-$('videoStatus').textContent='Видео завершено.';
+
+const response=await fetch(
+'https://archive.org/advancedsearch.php?'+params.toString()
+);
+
+if(!response.ok)throw new Error('Ошибка поиска');
+
+const data=await response.json();
+if(request!==archiveRequestNumber)return;
+
+const docs=data?.response?.docs||[];
+const allowed=docs.filter(hasAllowedRights);
+
+$('archiveResults').innerHTML='';
+
+if(!allowed.length){
+$('archiveStatus').textContent=
+'Подходящих совпадений по указанным сведениям о лицензии не найдено. Попробуй поискать другое название.';
+return;
+}
+
+$('archiveStatus').textContent=
+'Найдено материалов с подходящими сведениями о правах: '+allowed.length;
+
+allowed.forEach(item=>{
+const card=document.createElement('div');
+card.className='archive-result';
+
+const name=document.createElement('strong');
+name.textContent=item.title||'Без названия';
+
+const info=document.createElement('small');
+info.textContent=
+'Год: '+(item.year||'не указан')+
+' • Internet Archive';
+
+const license=document.createElement('small');
+license.textContent='Лицензия указана в метаданных архива';
+
+const button=document.createElement('button');
+button.className='action';
+button.textContent='▶ Открыть плеер';
+button.onclick=()=>playArchiveItem(item);
+
+card.append(name,info,license,button);
+$('archiveResults').appendChild(card);
 });
-$('nightVideo').addEventListener('error',()=>{
-$('videoStatus').textContent='Не удалось загрузить видео. Проверь подключение к интернету.';
+
+}catch(error){
+if(request!==archiveRequestNumber)return;
+$('archiveStatus').textContent=
+'Не удалось выполнить поиск. Проверь интернет и попробуй позже.';
+console.error('Archive search error:',error);
+}
+}
+
+function playArchiveItem(item){
+if(!item||!item.identifier||!hasAllowedRights(item)){
+$('archiveStatus').textContent=
+'Не удалось подтвердить подходящие сведения о правах.';
+return;
+}
+
+const id=String(item.identifier);
+
+if(!/^[a-zA-Z0-9._-]+$/.test(id)){
+$('archiveStatus').textContent='Некорректный идентификатор материала.';
+return;
+}
+
+$('archiveFrame').src=
+'https://archive.org/embed/'+encodeURIComponent(id);
+
+$('archiveTitle').textContent=item.title||'Просмотр';
+$('archivePlayer').style.display='block';
+$('archivePlayer').scrollIntoView({
+behavior:'smooth',
+block:'start'
 });
+}
 
 /* ИЗБРАННОЕ */
 
