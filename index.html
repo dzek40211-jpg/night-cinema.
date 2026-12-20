@@ -81,6 +81,19 @@ nav b{font-size:21px}
 .light-theme .secondary{background:#ddd;color:#222}
 .light-theme .movie-year,.light-theme .muted{color:#666}
 .no-animation *{transition:none!important;animation:none!important}
+
+/* PROFILE 3.3 */
+.profile-top{display:flex;align-items:center;gap:16px}
+.profile-avatar{width:76px;height:76px;flex-shrink:0;border-radius:50%;object-fit:cover;background:#292929;border:2px solid #e50935}
+.profile-avatar-fallback{width:76px;height:76px;flex-shrink:0;border-radius:50%;background:#350b18;border:2px solid #e50935;display:grid;place-items:center;font-size:30px}
+.profile-name{margin:0!important;font-size:20px}
+.profile-subtitle{margin:6px 0 0!important;font-size:12px;color:#999}
+.profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:25px}
+.profile-stat{background:#242424;border-radius:12px;padding:17px;text-align:center}
+.profile-stat strong{display:block;font-size:25px;color:#ff3158}
+.profile-stat span{display:block;font-size:12px;color:#aaa;margin-top:5px}
+.profile-version{margin-top:22px;font-size:11px;color:#888}
+.light-theme .profile-stat{background:#eee}
 </style>
 </head>
 <body>
@@ -158,11 +171,33 @@ nav b{font-size:21px}
 </section>
 
 <section id="profilePage" class="page">
-<div class="panel">
-<h2 style="margin:0 0 12px">🌙 NIGHT CINEMA</h2>
-<p>Твой личный ночной кинотеатр.</p>
-<p>Версия приложения: 3.2</p>
+<div class="panel profile-card">
+<div class="profile-top">
+<div id="profileAvatarFallback" class="profile-avatar-fallback">🌙</div>
+<img id="profileAvatar" class="profile-avatar" src="" alt="Аватар" style="display:none">
+<div>
+<h2 id="profileName" class="profile-name">Гость</h2>
+<p class="profile-subtitle">Участник NIGHT CINEMA 🌙</p>
+</div>
+</div>
+
+<div class="profile-stats">
+<div class="profile-stat">
+<strong id="favoriteCount">0</strong>
+<span>Избранное</span>
+</div>
+<div class="profile-stat">
+<strong id="roomCount">0</strong>
+<span>Комнаты</span>
+</div>
+</div>
+
+<p class="profile-version">NIGHT CINEMA • Версия 3.3</p>
 <p id="userStatus">Проверяем подключение...</p>
+
+<button class="action" onclick="showPage('settingsPage',document.querySelectorAll('nav button')[4])">
+⚙️ Настройки приложения
+</button>
 </div>
 </section>
 
@@ -243,7 +278,7 @@ nav b{font-size:21px}
 <div class="setting-row">
 <div>
 <div class="setting-name">Версия</div>
-<div class="setting-description">3.2</div>
+<div class="setting-description">3.3</div>
 </div>
 </div>
 <div class="setting-row">
@@ -318,6 +353,8 @@ let memberListener=null;
 
 let movies=[];
 let favorites=JSON.parse(localStorage.getItem('night_favorites')||'[]');
+let visitedRooms=JSON.parse(localStorage.getItem('night_visited_rooms')||'[]');
+
 let currentGenre='';
 let currentMovie=null;
 let currentType='movie';
@@ -337,7 +374,35 @@ return id?`${API}/img/poster/medium/${encodeURIComponent(id)}/img`:'';
 }
 
 function getDisplayName(){
-return tg?.initDataUnsafe?.user?.first_name||'Гость';
+const u=tg?.initDataUnsafe?.user;
+return u?.first_name
+?[u.first_name,u.last_name].filter(Boolean).join(' ')
+:'Гость';
+}
+
+function getAvatar(){
+return tg?.initDataUnsafe?.user?.photo_url||'';
+}
+
+/* PROFILE */
+
+function renderProfile(){
+$('profileName').textContent=getDisplayName();
+$('favoriteCount').textContent=favorites.length;
+$('roomCount').textContent=visitedRooms.length;
+
+const avatar=getAvatar();
+const img=$('profileAvatar');
+const fallback=$('profileAvatarFallback');
+
+if(avatar){
+img.src=avatar;
+img.style.display='block';
+fallback.style.display='none';
+}else{
+img.style.display='none';
+fallback.style.display='grid';
+}
 }
 
 /* SETTINGS */
@@ -433,10 +498,14 @@ updateFirebaseSetting(true);
 function showPage(id,button){
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 $(id).classList.add('active');
+
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 if(button)button.classList.add('active');
+
 $('searchBox').style.display=id==='home'?'block':'none';
+
 if(id==='favoritesPage')renderFavorites();
+if(id==='profilePage')renderProfile();
 if(id==='settingsPage')applySettings();
 }
 
@@ -501,10 +570,13 @@ try{
 const url=currentGenre
 ?`${API}/catalog/${currentType}/top?genre=${encodeURIComponent(currentGenre)}&skip=0`
 :`${API}/catalog/${currentType}/top?skip=0`;
+
 const response=await fetch(url);
 if(!response.ok)throw new Error();
+
 const data=await response.json();
 if(request!==requestNumber)return;
+
 movies=data.metas||data.results||data.items||[];
 render(movies,$('movies'));
 }catch(e){
@@ -528,12 +600,15 @@ function openMovie(m,type){
 currentMovie=m;
 currentType=type;
 previousPage=$('favoritesPage').classList.contains('active')?'favoritesPage':'home';
+
 $('pageTitle').textContent=m.name||m.title||'Фильм';
 $('pageInfo').textContent=
 (type==='series'?'Сериал':'Фильм')+' • '+(m.releaseInfo||'Год неизвестен');
+
 $('pagePoster').src=posterUrl(m);
 $('pageFavorite').textContent=
 favorites.some(item=>item.id===getId(m))?'♥ Убрать из избранного':'♡ В избранное';
+
 $('pageFavorite').onclick=toggleFavorite;
 $('playerPanel').style.display='none';
 showPage('detailPage');
@@ -546,13 +621,18 @@ $('playerPanel').scrollIntoView({behavior:'smooth'});
 
 function toggleFavorite(){
 if(!currentMovie)return;
+
 const id=getId(currentMovie);
 const index=favorites.findIndex(item=>item.id===id);
+
 if(index!==-1)favorites.splice(index,1);
 else favorites.push({id,movie:currentMovie,type:currentType});
+
 localStorage.setItem('night_favorites',JSON.stringify(favorites));
+
 $('pageFavorite').textContent=
 favorites.some(item=>item.id===id)?'♥ Убрать из избранного':'♡ В избранное';
+
 renderFavorites();
 }
 
@@ -562,10 +642,13 @@ document.querySelectorAll('.switcher button').forEach(btn=>{
 btn.addEventListener('click',()=>{
 document.querySelectorAll('.switcher button').forEach(b=>b.classList.remove('active'));
 btn.classList.add('active');
+
 currentType=btn.dataset.type;
 currentGenre='';
+
 document.querySelectorAll('#categories button').forEach(b=>b.classList.remove('active'));
 document.querySelector('#categories button[data-genre=""]').classList.add('active');
+
 if($('search').value.trim())searchMovies();
 else loadMovies();
 });
@@ -574,9 +657,12 @@ else loadMovies();
 $('categories').addEventListener('click',e=>{
 const btn=e.target.closest('button');
 if(!btn)return;
+
 document.querySelectorAll('#categories button').forEach(b=>b.classList.remove('active'));
 btn.classList.add('active');
+
 currentGenre=btn.dataset.genre;
+
 if($('search').value.trim())searchMovies();
 else loadMovies();
 });
@@ -589,14 +675,18 @@ searchTimer=setTimeout(searchMovies,450);
 async function searchMovies(){
 const q=$('search').value.trim();
 if(!q){loadMovies();return;}
+
 const request=++requestNumber;
 $('catalogTitle').textContent='Результаты поиска';
 $('movies').innerHTML='<div class="empty">Ищем...</div>';
+
 try{
 const response=await fetch(`${API}/search?q=${encodeURIComponent(q)}&type=${currentType}`);
 if(!response.ok)throw new Error();
+
 const data=await response.json();
 if(request!==requestNumber)return;
+
 movies=data.metas||data.results||data.items||[];
 render(movies,$('movies'));
 }catch(e){
@@ -616,9 +706,11 @@ if(!user){
 alert('Подключение к Firebase ещё не готово.');
 return;
 }
+
 try{
 const code=makeRoomCode();
 const roomRef=db.ref('rooms/'+code);
+
 await roomRef.set({
 createdAt:firebase.database.ServerValue.TIMESTAMP,
 host:user.uid,
@@ -631,6 +723,7 @@ updatedAt:Date.now()
 },
 members:{}
 });
+
 await enterRoom(code);
 }catch(error){
 alert('Не удалось создать комнату: '+error.message);
@@ -639,20 +732,25 @@ alert('Не удалось создать комнату: '+error.message);
 
 async function joinRoom(){
 const code=$('joinCode').value.trim().toUpperCase();
+
 if(!code){
 alert('Введи код комнаты.');
 return;
 }
+
 if(!user){
 alert('Подключение ещё не готово.');
 return;
 }
+
 try{
 const snapshot=await db.ref('rooms/'+code).once('value');
+
 if(!snapshot.exists()){
 alert('Комната не найдена.');
 return;
 }
+
 await enterRoom(code);
 }catch(error){
 alert('Ошибка входа: '+error.message);
@@ -661,7 +759,14 @@ alert('Ошибка входа: '+error.message);
 
 async function enterRoom(code){
 if(currentRoom)await leaveRoom(false);
+
 currentRoom=code;
+
+if(!visitedRooms.includes(code)){
+visitedRooms.push(code);
+localStorage.setItem('night_visited_rooms',JSON.stringify(visitedRooms));
+}
+
 const roomRef=db.ref('rooms/'+code);
 const memberRef=roomRef.child('members/'+user.uid);
 
@@ -682,11 +787,14 @@ $('roomStatus').textContent='Комната закрыта.';
 leaveRoom(false);
 return;
 }
+
 const data=snapshot.val();
 const playback=data.playback||{};
+
 $('roomMovie').textContent=data.movie
 ?'🎬 '+data.movie
 :'Фильм пока не выбран';
+
 $('playbackStatus').textContent=playback.paused
 ?'Ⅱ Просмотр на паузе'
 :'▶ Просмотр запущен';
@@ -694,6 +802,7 @@ $('playbackStatus').textContent=playback.paused
 if(data.members){
 const list=$('memberList');
 list.innerHTML='';
+
 Object.entries(data.members).forEach(([uid,member])=>{
 const item=document.createElement('div');
 item.className='member';
@@ -714,6 +823,7 @@ showPage('watchPage',document.querySelectorAll('nav button')[2]);
 
 async function syncPlayback(paused){
 if(!currentRoom||!user)return;
+
 try{
 await db.ref('rooms/'+currentRoom+'/playback').update({
 paused:paused,
@@ -728,6 +838,7 @@ alert('Не удалось обновить состояние: '+error.message)
 
 async function copyRoomCode(){
 if(!currentRoom)return;
+
 try{
 await navigator.clipboard.writeText(currentRoom);
 alert('Код комнаты скопирован: '+currentRoom);
@@ -738,18 +849,24 @@ prompt('Скопируй код комнаты:',currentRoom);
 
 async function leaveRoom(showMessage=true){
 if(!currentRoom)return;
+
 const code=currentRoom;
 const roomRef=db.ref('rooms/'+code);
+
 if(roomListener)roomRef.off('value',roomListener);
 if(memberListener)roomRef.child('members').off('value',memberListener);
+
 try{
 await roomRef.child('members/'+user.uid).remove();
 }catch(e){}
+
 currentRoom=null;
 roomListener=null;
 memberListener=null;
+
 $('activeRoom').style.display='none';
 $('roomStatus').textContent='Ты покинул комнату.';
+
 if(showMessage)showPage('watchPage',document.querySelectorAll('nav button')[2]);
 }
 
