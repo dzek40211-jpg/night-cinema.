@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -53,11 +54,9 @@ nav b{font-size:21px}
 .muted{color:#999;font-size:13px;line-height:1.5}
 .back{background:#292929;color:white;border:0;border-radius:10px;padding:11px 15px;margin:18px}
 .detail-poster{width:115px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;flex-shrink:0}
-.player{width:100%;background:#000;border-radius:13px;margin-top:15px;overflow:hidden}
-.player video{width:100%;display:block;aspect-ratio:16/9;background:#000;border-radius:13px}
 .room-code{font-size:28px;letter-spacing:3px;text-align:center;font-weight:bold;color:#ff3158;padding:15px}
 .member{padding:12px;background:#242424;border-radius:10px;margin-top:8px;font-size:13px}
-.status{font-size:12px;color:#aaa;margin-top:10px}
+.status{font-size:12px;color:#aaa;margin-top:10px;line-height:1.5}
 .room-input{margin-top:12px}
 .setting-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:16px 0;border-bottom:1px solid #303030}
 .setting-row:last-child{border-bottom:0}
@@ -117,14 +116,13 @@ nav b{font-size:21px}
 .light-theme .detail-hero:before{background:linear-gradient(0deg,rgba(0,0,0,.9),rgba(0,0,0,.15))}
 .light-theme .chip{background:#eee;color:#333;border-color:#ddd}
 .light-theme .detail-rating{background:#eee}
-.archive-result{background:#242424;border:1px solid #393939;border-radius:12px;padding:13px;margin-top:10px}
-.archive-result strong{display:block;font-size:13px}
-.archive-result small{display:block;color:#aaa;margin-top:6px}
-.archive-result button{margin-top:10px}
-.archive-note{font-size:11px;color:#999;line-height:1.5;margin-top:12px}
-.light-theme .archive-result{background:#eee;border-color:#ddd}
+.vk-input{width:100%;margin-top:12px;padding:13px;border-radius:12px;background:#111;color:white;border:1px solid #444;resize:vertical;font-family:Arial,sans-serif;line-height:1.5}
+.vk-player{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000;display:block}
+.vk-note{font-size:11px;color:#999;line-height:1.5;margin-top:12px}
+.light-theme .vk-input{background:#fff;color:#111;border-color:#ddd}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -145,10 +143,12 @@ nav b{font-size:21px}
 <h1>Время смотреть кино.</h1>
 <p>Выбирай фильм и наслаждайся вечером.</p>
 </div>
+
 <div class="switcher">
 <button class="active" data-type="movie">🎬 Фильмы</button>
 <button data-type="series">📺 Сериалы</button>
 </div>
+
 <h2>Категории</h2>
 <div class="categories" id="categories">
 <button class="active" data-genre="">Все</button>
@@ -157,8 +157,11 @@ nav b{font-size:21px}
 <button data-genre="horror">Ужасы</button>
 <button data-genre="drama">Драмы</button>
 </div>
+
 <h2 id="catalogTitle">Популярные фильмы</h2>
-<div class="grid" id="movies"><div class="empty">Загружаем кино...</div></div>
+<div class="grid" id="movies">
+<div class="empty">Загружаем кино...</div>
+</div>
 </section>
 
 <section id="favoritesPage" class="page">
@@ -175,21 +178,24 @@ nav b{font-size:21px}
 <button class="action secondary" onclick="joinRoom()">Войти по коду</button>
 <div id="roomStatus" class="status">Подключаемся к Firebase...</div>
 </div>
+
 <div class="panel" id="activeRoom" style="display:none">
 <h3>🌙 Комната просмотра</h3>
 <div class="room-code" id="roomCodeDisplay"></div>
 <button class="action secondary" onclick="copyRoomCode()">Скопировать приглашение</button>
 <p id="roomMovie">Фильм пока не выбран</p>
 <p id="playbackStatus" class="status">Ожидание...</p>
+
 <div id="members">
 <h3 style="margin-top:20px">👥 Участники</h3>
 <div id="memberList"></div>
 </div>
+
 <h3 style="margin-top:22px">Управление просмотром</h3>
 <button class="action" onclick="syncPlayback(false)">▶ Запустить / Продолжить</button>
 <button class="action secondary" onclick="syncPlayback(true)">Ⅱ Пауза</button>
 <button class="action secondary" onclick="leaveRoom()">Покинуть комнату</button>
-<p class="muted">Сейчас синхронизируются команды комнаты. Для синхронного просмотра фильма потребуется подключённый видеопоток.</p>
+<p class="muted">Сейчас синхронизируются команды комнаты. Синхронное управление видеопотоком пока не подключено.</p>
 </div>
 </section>
 
@@ -203,11 +209,13 @@ nav b{font-size:21px}
 <p class="profile-subtitle">Участник NIGHT CINEMA 🌙</p>
 </div>
 </div>
+
 <div class="profile-stats">
 <div class="profile-stat"><strong id="favoriteCount">0</strong><span>Избранное</span></div>
 <div class="profile-stat"><strong id="roomCount">0</strong><span>Комнаты</span></div>
 </div>
-<p class="profile-version">NIGHT CINEMA • Версия 3.9</p>
+
+<p class="profile-version">NIGHT CINEMA • Версия 4.0</p>
 <p id="userStatus">Проверяем подключение...</p>
 <button class="action" onclick="showPage('settingsPage',document.querySelectorAll('nav button')[4])">⚙️ Настройки приложения</button>
 </div>
@@ -215,45 +223,84 @@ nav b{font-size:21px}
 
 <section id="settingsPage" class="page">
 <h2>⚙️ Настройки</h2>
+
 <div class="panel">
 <h3>🎨 Внешний вид</h3>
 <div class="setting-row">
-<div><div class="setting-name">Тема приложения</div><div class="setting-description">Выбери оформление NIGHT CINEMA</div></div>
+<div>
+<div class="setting-name">Тема приложения</div>
+<div class="setting-description">Выбери оформление NIGHT CINEMA</div>
+</div>
 <select class="setting-select" id="themeSetting">
-<option value="dark">Тёмная</option><option value="light">Светлая</option>
+<option value="dark">Тёмная</option>
+<option value="light">Светлая</option>
 </select>
 </div>
+
 <div class="setting-row">
-<div><div class="setting-name">Анимации</div><div class="setting-description">Плавные переходы интерфейса</div></div>
-<label class="toggle"><input type="checkbox" id="animationSetting" checked><span></span></label>
+<div>
+<div class="setting-name">Анимации</div>
+<div class="setting-description">Плавные переходы интерфейса</div>
+</div>
+<label class="toggle">
+<input type="checkbox" id="animationSetting" checked>
+<span></span>
+</label>
 </div>
 </div>
+
 <div class="panel">
 <h3>🎬 Просмотр</h3>
 <div class="setting-row">
-<div><div class="setting-name">Автоматическое продолжение</div><div class="setting-description">Встроенный плеер Internet Archive</div></div>
-<label class="toggle"><input type="checkbox" id="autoplaySetting"><span></span></label>
+<div>
+<div class="setting-name">Автоматическое продолжение</div>
+<div class="setting-description">Настройка воспроизведения видео</div>
 </div>
+<label class="toggle">
+<input type="checkbox" id="autoplaySetting">
+<span></span>
+</label>
+</div>
+
 <div class="setting-row">
-<div><div class="setting-name">Качество видео</div><div class="setting-description">Управляется видеосервисом</div></div>
-<select class="setting-select" disabled><option>Автоматически</option></select>
+<div>
+<div class="setting-name">Качество видео</div>
+<div class="setting-description">Управляется видеосервисом</div>
+</div>
+<select class="setting-select" disabled>
+<option>Автоматически</option>
+</select>
 </div>
 </div>
+
 <div class="panel">
 <h3>🍿 Совместный просмотр</h3>
 <div class="setting-row">
-<div><div class="setting-name">Firebase</div><div class="setting-description" id="firebaseSettingStatus">Проверяем подключение...</div></div>
+<div>
+<div class="setting-name">Firebase</div>
+<div class="setting-description" id="firebaseSettingStatus">Проверяем подключение...</div>
+</div>
 <div id="firebaseIndicator">⏳</div>
 </div>
 <p class="muted">Комнаты используют Firebase Realtime Database. Текущие тестовые правила доступа необходимо ограничить перед публичным запуском.</p>
 </div>
+
 <div class="panel">
 <h3>ℹ️ О приложении</h3>
-<div class="setting-row"><div><div class="setting-name">Название</div><div class="setting-description">NIGHT CINEMA</div></div></div>
-<div class="setting-row"><div><div class="setting-name">Версия</div><div class="setting-description">3.9</div></div></div>
-<div class="setting-row"><div><div class="setting-name">Каталог</div><div class="setting-description">StreamX API</div></div></div>
-<div class="setting-row"><div><div class="setting-name">Видеопоиск</div><div class="setting-description">Internet Archive</div></div></div>
+<div class="setting-row">
+<div><div class="setting-name">Название</div><div class="setting-description">NIGHT CINEMA</div></div>
 </div>
+<div class="setting-row">
+<div><div class="setting-name">Версия</div><div class="setting-description">4.0</div></div>
+</div>
+<div class="setting-row">
+<div><div class="setting-name">Каталог</div><div class="setting-description">StreamX API</div></div>
+</div>
+<div class="setting-row">
+<div><div class="setting-name">Видеоплеер</div><div class="setting-description">VK Видео</div></div>
+</div>
+</div>
+
 <div class="panel">
 <h3>♻️ Сброс настроек</h3>
 <p>Вернуть оформление и параметры к первоначальным значениям.</p>
@@ -263,6 +310,7 @@ nav b{font-size:21px}
 
 <section id="detailPage" class="page">
 <button class="back" onclick="backHome()">← Назад</button>
+
 <div class="detail-hero" id="detailHero">
 <div class="detail-hero-content">
 <div class="detail-kicker" id="detailKicker">NIGHT CINEMA ORIGINAL</div>
@@ -271,6 +319,7 @@ nav b{font-size:21px}
 <div class="detail-rating" id="pageRating">⭐ Рейтинг загружается...</div>
 </div>
 </div>
+
 <div class="panel">
 <div class="detail-layout">
 <img id="pagePoster" class="detail-poster" src="" alt="Постер">
@@ -280,34 +329,58 @@ nav b{font-size:21px}
 <div class="chips" id="detailGenres"></div>
 </div>
 </div>
+
 <button class="action" onclick="startPlayer()">▶ Смотреть</button>
 <button class="action secondary" id="pageFavorite">♡ В избранное</button>
 </div>
+
 <div class="panel">
 <h3>📝 Описание</h3>
 <p class="detail-description" id="detailDescription">Загружаем описание...</p>
 </div>
+
 <div class="panel">
 <h3>🎭 Актёры</h3>
-<div id="detailCast" class="cast-grid"><div class="detail-loading">Загружаем актёров...</div></div>
+<div id="detailCast" class="cast-grid">
+<div class="detail-loading">Загружаем актёров...</div>
 </div>
+</div>
+
 <div class="panel">
 <h3>🎬 Похожие фильмы</h3>
-<div id="detailSimilar" class="similar-grid"><div class="detail-loading">Подбираем похожие фильмы...</div></div>
+<div id="detailSimilar" class="similar-grid">
+<div class="detail-loading">Подбираем похожие фильмы...</div>
+</div>
 </div>
 
 <div class="panel" id="playerPanel" style="display:none">
-<h3>🎬 NIGHT PLAYER</h3>
-<p class="muted">Поиск бесплатных материалов с указанной лицензией или общественным достоянием.</p>
-<button class="action" onclick="findArchiveVersions()">🔎 Найти фильм для просмотра</button>
-<div id="archiveStatus" class="status">Ожидание поиска...</div>
-<div id="archiveResults"></div>
-<div id="archivePlayer" style="display:none;margin-top:15px">
-<iframe id="archiveFrame" title="Видеоплеер Internet Archive" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000" allow="autoplay; fullscreen" allowfullscreen></iframe>
-<p class="muted" id="archiveTitle"></p>
-<button class="action secondary" onclick="closeArchivePlayer()">Закрыть плеер</button>
+<h3>🎬 NIGHT PLAYER — VK VIDEO</h3>
+<p class="muted">Добавь код встраивания VK Видео для выбранного фильма. Ссылка сохранится на этом устройстве.</p>
+
+<textarea
+id="vkVideoInput"
+class="vk-input"
+rows="4"
+placeholder="Вставь сюда код iframe или ссылку video_ext.php"></textarea>
+
+<button class="action" onclick="saveAndPlayVK()">▶ Сохранить и смотреть</button>
+<button class="action secondary" onclick="playSavedVK()">Открыть сохранённое видео</button>
+
+<div id="vkStatus" class="status">Видео ещё не добавлено.</div>
+
+<div id="vkPlayer" style="display:none;margin-top:15px">
+<iframe
+id="vkFrame"
+class="vk-player"
+title="VK Видео"
+allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock;"
+allowfullscreen>
+</iframe>
+<p class="muted" id="vkVideoTitle"></p>
+<button class="action secondary" onclick="closeVKPlayer()">Закрыть плеер</button>
 </div>
-<p class="archive-note">Информация о лицензии берётся из метаданных Internet Archive и не является независимой юридической проверкой прав. Доступность воспроизведения зависит от конкретного материала.</p>
+
+<p class="vk-note">Используй видео, доступные для просмотра и встраивания. Некоторые ролики могут быть недоступны. NIGHT CINEMA не загружает и не хранит сами видеофайлы.</p>
 </div>
 </section>
 
@@ -347,7 +420,13 @@ let favorites=JSON.parse(localStorage.getItem('night_favorites')||'[]');
 let visitedRooms=JSON.parse(localStorage.getItem('night_visited_rooms')||'[]');
 let currentGenre='',currentMovie=null,currentType='movie';
 let searchTimer,requestNumber=0,detailRequestNumber=0,previousPage='home';
-let archiveRequestNumber=0;
+
+let vkVideos={};
+try{
+vkVideos=JSON.parse(localStorage.getItem('night_vk_videos')||'{}');
+}catch(e){
+vkVideos={};
+}
 
 const $=id=>document.getElementById(id);
 
@@ -375,18 +454,35 @@ function renderProfile(){
 $('profileName').textContent=getDisplayName();
 $('favoriteCount').textContent=favorites.length;
 $('roomCount').textContent=visitedRooms.length;
-const avatar=getAvatar(),img=$('profileAvatar'),fallback=$('profileAvatarFallback');
-if(avatar){img.src=avatar;img.style.display='block';fallback.style.display='none';}
-else{img.style.display='none';fallback.style.display='grid';}
+
+const avatar=getAvatar();
+const img=$('profileAvatar');
+const fallback=$('profileAvatarFallback');
+
+if(avatar){
+img.src=avatar;
+img.style.display='block';
+fallback.style.display='none';
+}else{
+img.style.display='none';
+fallback.style.display='grid';
+}
 }
 
 /* SETTINGS */
 
-const defaultSettings={theme:'dark',animations:true,autoplay:false};
+const defaultSettings={
+theme:'dark',
+animations:true,
+autoplay:false
+};
 
 function getSettings(){
-try{return {...defaultSettings,...JSON.parse(localStorage.getItem('night_settings')||'{}')};}
-catch(e){return {...defaultSettings};}
+try{
+return {...defaultSettings,...JSON.parse(localStorage.getItem('night_settings')||'{}')};
+}catch(e){
+return {...defaultSettings};
+}
 }
 
 let settings=getSettings();
@@ -404,18 +500,27 @@ $('autoplaySetting').checked=settings.autoplay;
 }
 
 $('themeSetting').addEventListener('change',e=>{
-settings.theme=e.target.value;saveSettings();applySettings();
+settings.theme=e.target.value;
+saveSettings();
+applySettings();
 });
+
 $('animationSetting').addEventListener('change',e=>{
-settings.animations=e.target.checked;saveSettings();applySettings();
+settings.animations=e.target.checked;
+saveSettings();
+applySettings();
 });
+
 $('autoplaySetting').addEventListener('change',e=>{
-settings.autoplay=e.target.checked;saveSettings();
+settings.autoplay=e.target.checked;
+saveSettings();
 });
 
 function resetSettings(){
 if(!confirm('Сбросить все настройки приложения?'))return;
-settings={...defaultSettings};saveSettings();applySettings();
+settings={...defaultSettings};
+saveSettings();
+applySettings();
 alert('Настройки сброшены.');
 }
 
@@ -454,9 +559,12 @@ updateFirebaseSetting(true);
 function showPage(id,button){
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 $(id).classList.add('active');
+
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 if(button)button.classList.add('active');
+
 $('searchBox').style.display=id==='home'?'block':'none';
+
 if(id==='favoritesPage')renderFavorites();
 if(id==='profilePage')renderProfile();
 if(id==='settingsPage')applySettings();
@@ -473,31 +581,47 @@ showPage(previousPage);
 function makeCard(m,type=currentType){
 const card=document.createElement('div');
 card.className='movie';
+
 const poster=document.createElement('div');
 poster.className='poster';
+
 const img=document.createElement('img');
 img.loading='lazy';
 img.alt=m.name||m.title||'Постер';
 img.src=posterUrl(m);
+
 img.onerror=()=>{
-img.remove();poster.textContent='🌙';
-poster.style.display='grid';poster.style.placeItems='center';poster.style.fontSize='35px';
+img.remove();
+poster.textContent='🌙';
+poster.style.display='grid';
+poster.style.placeItems='center';
+poster.style.fontSize='35px';
 };
+
 poster.appendChild(img);
+
 const title=document.createElement('div');
 title.className='movie-title';
 title.textContent=m.name||m.title||'Без названия';
+
 const year=document.createElement('div');
 year.className='movie-year';
 year.textContent=m.releaseInfo||'';
+
 card.append(poster,title,year);
 card.onclick=()=>openMovie(m,type);
+
 return card;
 }
 
 function render(list,target,type=currentType){
 target.innerHTML='';
-if(!list.length){target.innerHTML='<div class="empty">Ничего не найдено</div>';return;}
+
+if(!list.length){
+target.innerHTML='<div class="empty">Ничего не найдено</div>';
+return;
+}
+
 list.forEach(m=>target.appendChild(makeCard(m,type)));
 }
 
@@ -507,18 +631,24 @@ $('catalogTitle').textContent=currentType==='movie'?'Популярные фил
 
 async function loadMovies(){
 const request=++requestNumber;
+
 $('movies').innerHTML='<div class="empty">Загружаем каталог...</div>';
 updateTitle();
+
 try{
 const url=currentGenre
 ?`${API}/catalog/${currentType}/top?genre=${encodeURIComponent(currentGenre)}&skip=0`
 :`${API}/catalog/${currentType}/top?skip=0`;
+
 const response=await fetch(url);
 if(!response.ok)throw new Error('Catalog error');
+
 const data=await response.json();
 if(request!==requestNumber)return;
+
 movies=data.metas||data.results||data.items||[];
 render(movies,$('movies'));
+
 }catch(e){
 if(request!==requestNumber)return;
 $('movies').innerHTML='<div class="empty">Не удалось загрузить каталог.</div>';
@@ -527,10 +657,12 @@ $('movies').innerHTML='<div class="empty">Не удалось загрузить
 
 function renderFavorites(){
 $('favorites').innerHTML='';
+
 if(!favorites.length){
 $('favorites').innerHTML='<div class="empty">Пока ничего нет в избранном ⭐</div>';
 return;
 }
+
 favorites.forEach(item=>$('favorites').appendChild(makeCard(item.movie,item.type)));
 }
 
@@ -538,14 +670,19 @@ favorites.forEach(item=>$('favorites').appendChild(makeCard(item.movie,item.type
 
 function openMovie(m,type){
 stopPlayer();
+
 currentMovie=m;
 currentType=type;
+
 previousPage=$('favoritesPage').classList.contains('active')?'favoritesPage':'home';
 
 $('pageTitle').textContent=m.name||m.title||'Фильм';
 $('pageInfo').textContent=(type==='series'?'Сериал':'Фильм')+' • '+(m.releaseInfo||'Год неизвестен');
 $('pagePoster').src=posterUrl(m);
-$('detailHero').style.backgroundImage=`linear-gradient(0deg,#090909,transparent),url("${API}/img/background/large/${encodeURIComponent(getId(m))}/img")`;
+
+$('detailHero').style.backgroundImage=
+`linear-gradient(0deg,#090909,transparent),url("${API}/img/background/large/${encodeURIComponent(getId(m))}/img")`;
+
 $('detailKicker').textContent=type==='series'?'NIGHT CINEMA SERIES':'NIGHT CINEMA MOVIE';
 $('detailType').textContent=type==='series'?'📺 Сериал':'🎬 Фильм';
 $('detailShortInfo').textContent=m.releaseInfo||'Информация загружается...';
@@ -555,7 +692,9 @@ $('detailGenres').innerHTML='';
 $('detailCast').innerHTML='<div class="detail-loading">Загружаем актёров...</div>';
 $('detailSimilar').innerHTML='<div class="detail-loading">Подбираем похожие фильмы...</div>';
 
-$('pageFavorite').textContent=favorites.some(item=>item.id===getId(m))?'♥ Убрать из избранного':'♡ В избранное';
+$('pageFavorite').textContent=
+favorites.some(item=>item.id===getId(m))?'♥ Убрать из избранного':'♡ В избранное';
+
 $('pageFavorite').onclick=toggleFavorite;
 $('playerPanel').style.display='none';
 
@@ -566,14 +705,17 @@ loadMovieDetails(m,type);
 function asArray(data){
 if(Array.isArray(data))return data;
 if(!data||typeof data!=='object')return [];
+
 for(const key of ['metas','results','items','cast','actors','credits','similar','data']){
 if(Array.isArray(data[key]))return data[key];
 }
+
 if(data.data&&typeof data.data==='object'){
 for(const key of ['metas','results','items','cast','actors']){
 if(Array.isArray(data.data[key]))return data.data[key];
 }
 }
+
 return [];
 }
 
@@ -587,15 +729,21 @@ return '';
 
 function renderGenres(data,m){
 let genres=[];
+
 if(Array.isArray(data.genres))genres=data.genres;
 else if(Array.isArray(data.genre))genres=data.genre;
 else if(Array.isArray(m.genres))genres=m.genres;
+
 $('detailGenres').innerHTML='';
+
 genres.forEach(g=>{
 const name=typeof g==='string'?g:(g.name||g.title||'');
 if(!name)return;
+
 const chip=document.createElement('span');
-chip.className='chip';chip.textContent=name;
+chip.className='chip';
+chip.textContent=name;
+
 $('detailGenres').appendChild(chip);
 });
 }
@@ -603,82 +751,121 @@ $('detailGenres').appendChild(chip);
 function renderCast(data){
 const list=asArray(data);
 const target=$('detailCast');
+
 target.innerHTML='';
+
 if(!list.length){
 target.innerHTML='<div class="detail-loading">Информация об актёрах пока недоступна.</div>';
 return;
 }
+
 list.slice(0,15).forEach(person=>{
 const name=getText(person.name,person.title,person.original_name);
 if(!name)return;
+
 const card=document.createElement('div');
 card.className='cast-card';
+
 const img=document.createElement('img');
-img.className='cast-photo';img.loading='lazy';img.alt=name;
+img.className='cast-photo';
+img.loading='lazy';
+img.alt=name;
+
 const photo=getText(person.photo,person.profile,person.image,person.poster);
+
 if(photo.startsWith('http'))img.src=photo;
 else img.style.display='none';
+
 const personName=document.createElement('div');
-personName.className='cast-name';personName.textContent=name;
+personName.className='cast-name';
+personName.textContent=name;
+
 const role=document.createElement('div');
 role.className='cast-role';
 role.textContent=getText(person.character,person.role,person.job)||'Актёр';
+
 card.append(img,personName,role);
 target.appendChild(card);
 });
-if(!target.children.length)target.innerHTML='<div class="detail-loading">Информация об актёрах пока недоступна.</div>';
+
+if(!target.children.length){
+target.innerHTML='<div class="detail-loading">Информация об актёрах пока недоступна.</div>';
+}
 }
 
 function renderSimilar(data,type){
 const list=asArray(data);
 const target=$('detailSimilar');
+
 target.innerHTML='';
+
 const filtered=list.filter(item=>getId(item)!==getId(currentMovie)).slice(0,9);
+
 if(!filtered.length){
 target.innerHTML='<div class="detail-loading">Похожие фильмы пока не найдены.</div>';
 return;
 }
+
 filtered.forEach(item=>target.appendChild(makeCard(item,type)));
 }
 
-/* ПЕРЕВОД ОПИСАНИЙ */
+/* TRANSLATION */
 
 async function translateDescription(text){
 if(!text)return '';
+
 const original=text.trim();
 if(!original)return '';
 if(/[А-Яа-яЁё]/.test(original))return original;
+
 const cacheKey='night_translation_'+encodeURIComponent(original.slice(0,100));
+
 try{
 const cached=localStorage.getItem(cacheKey);
 if(cached)return cached;
 }catch(e){}
+
 try{
 const limitedText=original.slice(0,4500);
+
 const url='https://api.mymemory.translated.net/get?q='+
 encodeURIComponent(limitedText)+'&langpair=en|ru';
+
 const response=await fetch(url);
 if(!response.ok)throw new Error('Translation service unavailable');
+
 const data=await response.json();
 const translated=data?.responseData?.translatedText;
+
 if(!translated||data.responseStatus!==200)throw new Error('Translation failed');
+
 const decoder=document.createElement('textarea');
 decoder.innerHTML=translated;
+
 const result=decoder.value.trim();
-if(!result||!/[А-Яа-яЁё]/.test(result))throw new Error('Russian translation not found');
-try{localStorage.setItem(cacheKey,result);}catch(e){}
+
+if(!result||!/[А-Яа-яЁё]/.test(result)){
+throw new Error('Russian translation not found');
+}
+
+try{
+localStorage.setItem(cacheKey,result);
+}catch(e){}
+
 return result;
+
 }catch(error){
 console.warn('Translation error:',error);
 return 'Не удалось перевести описание. Попробуй открыть страницу ещё раз позже.';
 }
 }
 
-/* ЗАГРУЗКА ИНФОРМАЦИИ */
+/* MOVIE INFORMATION */
 
 async function loadMovieDetails(m,type){
 const request=++detailRequestNumber;
 const id=getId(m);
+
 if(!id){
 $('detailDescription').textContent='Описание пока недоступно.';
 $('pageRating').textContent='⭐ Рейтинг не указан';
@@ -686,203 +873,287 @@ $('detailCast').innerHTML='<div class="detail-loading">Информация об
 $('detailSimilar').innerHTML='<div class="detail-loading">Похожие фильмы не найдены.</div>';
 return;
 }
+
 async function getJSON(url){
 try{
 const response=await fetch(url);
 if(!response.ok)return null;
 return await response.json();
-}catch(e){return null;}
+}catch(e){
+return null;
 }
+}
+
 const [metaData,scores,credits,similar]=await Promise.all([
 getJSON(`${API}/meta/${type}/${encodeURIComponent(id)}`),
 getJSON(`${API}/scores/${type}/${encodeURIComponent(id)}`),
 getJSON(`${API}/credits/${type}/${encodeURIComponent(id)}`),
 getJSON(`${API}/similar/${type}/${encodeURIComponent(id)}`)
 ]);
+
 if(request!==detailRequestNumber||!currentMovie||getId(currentMovie)!==id)return;
+
 const info=metaData?.meta||metaData?.data||metaData||{};
 const wiki=info.wiki||{};
-const description=getText(info.description,info.overview,info.plot,info.summary,wiki.extract,wiki.description,m.description,m.overview);
+
+const description=getText(
+info.description,
+info.overview,
+info.plot,
+info.summary,
+wiki.extract,
+wiki.description,
+m.description,
+m.overview
+);
+
 if(description){
 $('detailDescription').textContent='Переводим описание...';
+
 const translated=await translateDescription(description);
+
 if(request!==detailRequestNumber||!currentMovie||getId(currentMovie)!==id)return;
+
 $('detailDescription').textContent=translated;
 }else{
 $('detailDescription').textContent='Описание для этого фильма пока недоступно.';
 }
+
 const imdb=scores?.imdb?.rating;
 const rotten=scores?.rottenTomatoes?.critics?.score;
 const metacritic=scores?.metacritic?.critics?.score;
 const rating=imdb??rotten??metacritic??info.imdbRating??m.imdbRating;
-$('pageRating').textContent=rating!==undefined&&rating!==null?'⭐ Рейтинг: '+rating+(imdb!==undefined&&imdb!==null?' / 10':''):'⭐ Рейтинг пока не указан';
+
+$('pageRating').textContent=
+rating!==undefined&&rating!==null
+?'⭐ Рейтинг: '+rating+(imdb!==undefined&&imdb!==null?' / 10':'')
+:'⭐ Рейтинг пока не указан';
+
 const year=getText(info.releaseInfo,info.year,m.releaseInfo);
 const runtime=getText(info.runtime,info.duration,info.facts?.runtimeMinutes);
-$('detailShortInfo').textContent=[year,runtime].filter(Boolean).join(' • ')||'Дополнительная информация пока недоступна.';
+
+$('detailShortInfo').textContent=
+[year,runtime].filter(Boolean).join(' • ')||
+'Дополнительная информация пока недоступна.';
+
 $('pageInfo').textContent=(type==='series'?'Сериал':'Фильм')+(year?' • '+year:'');
+
 renderGenres(info,m);
 renderCast(credits||{});
 renderSimilar(similar||{},type);
 }
 
-/* NIGHT PLAYER — INTERNET ARCHIVE */
+/* VK VIDEO PLAYER */
+
+function getVKKey(){
+if(!currentMovie)return null;
+
+const id=getId(currentMovie);
+if(!id)return null;
+
+return currentType+':'+id;
+}
 
 function startPlayer(){
 if(!currentMovie){
 alert('Сначала выбери фильм.');
 return;
 }
-const panel=$('playerPanel');
-panel.style.display='block';
-panel.scrollIntoView({behavior:'smooth',block:'start'});
-$('archiveResults').innerHTML='';
-$('archivePlayer').style.display='none';
-$('archiveStatus').textContent='Нажми кнопку поиска, чтобы найти доступные материалы.';
+
+$('playerPanel').style.display='block';
+
+$('playerPanel').scrollIntoView({
+behavior:'smooth',
+block:'start'
+});
+
+const key=getVKKey();
+const saved=key?vkVideos[key]:null;
+
+$('vkVideoInput').value=saved||'';
+
+$('vkStatus').textContent=saved
+?'Для этого фильма уже сохранено видео VK.'
+:'Вставь код встраивания VK Видео.';
+
+closeVKPlayer();
 }
 
-function stopPlayer(){
-closeArchivePlayer();
+function getVKEmbedUrl(value){
+if(!value)return null;
+
+let src=value.trim();
+
+const match=src.match(/src\s*=\s*["']([^"']+)["']/i);
+
+if(match){
+src=match[1].replace(/&amp;/g,'&');
 }
 
-function closeArchivePlayer(){
-$('archiveFrame').src='about:blank';
-$('archivePlayer').style.display='none';
-}
-
-function hasAllowedRights(item){
-const license=String(item.licenseurl||'').toLowerCase();
-const rights=String(item.rights||'').toLowerCase();
-
-const creativeCommons=
-license.includes('creativecommons.org/licenses/')||
-license.includes('creativecommons.org/publicdomain/');
-
-const publicDomain=
-rights.includes('public domain')||
-rights.includes('public-domain')||
-rights.includes('общественное достояние')||
-license.includes('creativecommons.org/publicdomain/');
-
-return creativeCommons||publicDomain;
-}
-
-async function findArchiveVersions(){
-if(!currentMovie)return;
-
-const request=++archiveRequestNumber;
-const title=currentMovie.name||currentMovie.title||'';
-if(!title)return;
-
-$('archiveStatus').textContent='Ищем материалы в Internet Archive...';
-$('archiveResults').innerHTML='';
-closeArchivePlayer();
+let url;
 
 try{
-const query='mediatype:movies AND title:"'+
-title.replace(/["\\]/g,' ')+'"';
+url=new URL(src);
+}catch(e){
+return null;
+}
 
-const params=new URLSearchParams({
-q:query,
-output:'json',
-rows:'20',
-page:'1'
-});
+const allowedHosts=[
+'vk.com',
+'www.vk.com',
+'vkvideo.ru',
+'www.vkvideo.ru',
+'vk.ru',
+'www.vk.ru'
+];
 
-['identifier','title','year','licenseurl','rights'].forEach(field=>{
-params.append('fl[]',field);
-});
+if(!allowedHosts.includes(url.hostname.toLowerCase())){
+return null;
+}
 
-const response=await fetch(
-'https://archive.org/advancedsearch.php?'+params.toString()
-);
+if(url.pathname!='/video_ext.php'){
+return null;
+}
 
-if(!response.ok)throw new Error('Ошибка поиска');
+const oid=url.searchParams.get('oid');
+const id=url.searchParams.get('id');
 
-const data=await response.json();
-if(request!==archiveRequestNumber)return;
+if(!oid||!id)return null;
 
-const docs=data?.response?.docs||[];
-const allowed=docs.filter(hasAllowedRights);
+if(!/^-?\d+$/.test(oid)||!/^\d+$/.test(id)){
+return null;
+}
 
-$('archiveResults').innerHTML='';
+const embed=new URL('https://vkvideo.ru/video_ext.php');
 
-if(!allowed.length){
-$('archiveStatus').textContent=
-'Подходящих совпадений по указанным сведениям о лицензии не найдено. Попробуй поискать другое название.';
+embed.searchParams.set('oid',oid);
+embed.searchParams.set('id',id);
+
+const hash=url.searchParams.get('hash');
+const hd=url.searchParams.get('hd');
+
+if(hash){
+embed.searchParams.set('hash',hash);
+}
+
+if(hd&&['1','2','3','4'].includes(hd)){
+embed.searchParams.set('hd',hd);
+}
+
+return embed.toString();
+}
+
+function saveAndPlayVK(){
+if(!currentMovie)return;
+
+const value=$('vkVideoInput').value.trim();
+
+if(!value){
+$('vkStatus').textContent='Сначала вставь ссылку или код VK Видео.';
 return;
 }
 
-$('archiveStatus').textContent=
-'Найдено материалов с подходящими сведениями о правах: '+allowed.length;
+const embedUrl=getVKEmbedUrl(value);
 
-allowed.forEach(item=>{
-const card=document.createElement('div');
-card.className='archive-result';
-
-const name=document.createElement('strong');
-name.textContent=item.title||'Без названия';
-
-const info=document.createElement('small');
-info.textContent=
-'Год: '+(item.year||'не указан')+
-' • Internet Archive';
-
-const license=document.createElement('small');
-license.textContent='Лицензия указана в метаданных архива';
-
-const button=document.createElement('button');
-button.className='action';
-button.textContent='▶ Открыть плеер';
-button.onclick=()=>playArchiveItem(item);
-
-card.append(name,info,license,button);
-$('archiveResults').appendChild(card);
-});
-
-}catch(error){
-if(request!==archiveRequestNumber)return;
-$('archiveStatus').textContent=
-'Не удалось выполнить поиск. Проверь интернет и попробуй позже.';
-console.error('Archive search error:',error);
-}
-}
-
-function playArchiveItem(item){
-if(!item||!item.identifier||!hasAllowedRights(item)){
-$('archiveStatus').textContent=
-'Не удалось подтвердить подходящие сведения о правах.';
+if(!embedUrl){
+$('vkStatus').textContent=
+'Не удалось распознать код. Нужен код встраивания VK Видео.';
 return;
 }
 
-const id=String(item.identifier);
+const key=getVKKey();
 
-if(!/^[a-zA-Z0-9._-]+$/.test(id)){
-$('archiveStatus').textContent='Некорректный идентификатор материала.';
+if(!key){
+$('vkStatus').textContent='Не удалось определить фильм.';
 return;
 }
 
-$('archiveFrame').src=
-'https://archive.org/embed/'+encodeURIComponent(id);
+vkVideos[key]=embedUrl;
 
-$('archiveTitle').textContent=item.title||'Просмотр';
-$('archivePlayer').style.display='block';
-$('archivePlayer').scrollIntoView({
+try{
+localStorage.setItem('night_vk_videos',JSON.stringify(vkVideos));
+}catch(e){
+$('vkStatus').textContent='Не удалось сохранить видео на устройстве.';
+return;
+}
+
+$('vkStatus').textContent='Видео сохранено. Запускаем плеер...';
+
+playVK(embedUrl);
+}
+
+function playSavedVK(){
+if(!currentMovie)return;
+
+const key=getVKKey();
+const saved=key?vkVideos[key]:null;
+
+if(!saved){
+$('vkStatus').textContent='Для этого фильма ещё нет сохранённого видео.';
+return;
+}
+
+playVK(saved);
+}
+
+function playVK(url){
+const validUrl=getVKEmbedUrl(url);
+
+if(!validUrl){
+$('vkStatus').textContent='Некорректная ссылка VK Видео.';
+return;
+}
+
+$('vkFrame').src=validUrl;
+$('vkPlayer').style.display='block';
+
+$('vkVideoTitle').textContent=
+'Сейчас воспроизводится: '+(currentMovie?.name||currentMovie?.title||'Видео VK');
+
+$('vkStatus').textContent='Плеер VK Видео загружен.';
+
+$('vkPlayer').scrollIntoView({
 behavior:'smooth',
 block:'start'
 });
 }
 
-/* ИЗБРАННОЕ */
+function closeVKPlayer(){
+$('vkFrame').src='about:blank';
+$('vkPlayer').style.display='none';
+}
+
+function stopPlayer(){
+closeVKPlayer();
+}
+
+/* FAVORITES */
 
 function toggleFavorite(){
 if(!currentMovie)return;
+
 const id=getId(currentMovie);
 const index=favorites.findIndex(item=>item.id===id);
-if(index!==-1)favorites.splice(index,1);
-else favorites.push({id,movie:currentMovie,type:currentType});
+
+if(index!==-1){
+favorites.splice(index,1);
+}else{
+favorites.push({
+id,
+movie:currentMovie,
+type:currentType
+});
+}
+
 localStorage.setItem('night_favorites',JSON.stringify(favorites));
-$('pageFavorite').textContent=favorites.some(item=>item.id===id)?'♥ Убрать из избранного':'♡ В избранное';
-renderFavorites();renderProfile();
+
+$('pageFavorite').textContent=
+favorites.some(item=>item.id===id)
+?'♥ Убрать из избранного'
+:'♡ В избранное';
+
+renderFavorites();
+renderProfile();
 }
 
 /* FILTERS */
@@ -890,11 +1161,16 @@ renderFavorites();renderProfile();
 document.querySelectorAll('.switcher button').forEach(btn=>{
 btn.addEventListener('click',()=>{
 document.querySelectorAll('.switcher button').forEach(b=>b.classList.remove('active'));
+
 btn.classList.add('active');
+
 currentType=btn.dataset.type;
 currentGenre='';
+
 document.querySelectorAll('#categories button').forEach(b=>b.classList.remove('active'));
+
 document.querySelector('#categories button[data-genre=""]').classList.add('active');
+
 if($('search').value.trim())searchMovies();
 else loadMovies();
 });
@@ -903,9 +1179,12 @@ else loadMovies();
 $('categories').addEventListener('click',e=>{
 const btn=e.target.closest('button');
 if(!btn)return;
+
 document.querySelectorAll('#categories button').forEach(b=>b.classList.remove('active'));
+
 btn.classList.add('active');
 currentGenre=btn.dataset.genre;
+
 if($('search').value.trim())searchMovies();
 else loadMovies();
 });
@@ -917,17 +1196,31 @@ searchTimer=setTimeout(searchMovies,450);
 
 async function searchMovies(){
 const q=$('search').value.trim();
-if(!q){loadMovies();return;}
+
+if(!q){
+loadMovies();
+return;
+}
+
 const request=++requestNumber;
+
 $('catalogTitle').textContent='Результаты поиска';
 $('movies').innerHTML='<div class="empty">Ищем...</div>';
+
 try{
-const response=await fetch(`${API}/search?q=${encodeURIComponent(q)}&type=${currentType}`);
+const response=await fetch(
+`${API}/search?q=${encodeURIComponent(q)}&type=${currentType}`
+);
+
 if(!response.ok)throw new Error();
+
 const data=await response.json();
+
 if(request!==requestNumber)return;
+
 movies=data.metas||data.results||data.items||[];
 render(movies,$('movies'));
+
 }catch(e){
 if(request!==requestNumber)return;
 $('movies').innerHTML='<div class="empty">Ошибка поиска</div>';
@@ -941,58 +1234,106 @@ return Math.random().toString(36).substring(2,7).toUpperCase();
 }
 
 async function createRoom(){
-if(!user){alert('Подключение к Firebase ещё не готово.');return;}
+if(!user){
+alert('Подключение к Firebase ещё не готово.');
+return;
+}
+
 try{
 const code=makeRoomCode();
 const roomRef=db.ref('rooms/'+code);
+
 await roomRef.set({
 createdAt:firebase.database.ServerValue.TIMESTAMP,
 host:user.uid,
 hostName:getDisplayName(),
 movie:null,
-playback:{paused:true,position:0,updatedAt:Date.now()},
+playback:{
+paused:true,
+position:0,
+updatedAt:Date.now()
+},
 members:{}
 });
+
 await enterRoom(code);
-}catch(error){alert('Не удалось создать комнату: '+error.message);}
+
+}catch(error){
+alert('Не удалось создать комнату: '+error.message);
+}
 }
 
 async function joinRoom(){
 const code=$('joinCode').value.trim().toUpperCase();
-if(!code){alert('Введи код комнаты.');return;}
-if(!user){alert('Подключение ещё не готово.');return;}
+
+if(!code){
+alert('Введи код комнаты.');
+return;
+}
+
+if(!user){
+alert('Подключение ещё не готово.');
+return;
+}
+
 try{
 const snapshot=await db.ref('rooms/'+code).once('value');
-if(!snapshot.exists()){alert('Комната не найдена.');return;}
+
+if(!snapshot.exists()){
+alert('Комната не найдена.');
+return;
+}
+
 await enterRoom(code);
-}catch(error){alert('Ошибка входа: '+error.message);}
+
+}catch(error){
+alert('Ошибка входа: '+error.message);
+}
 }
 
 async function enterRoom(code){
 if(currentRoom)await leaveRoom(false);
+
 currentRoom=code;
+
 if(!visitedRooms.includes(code)){
 visitedRooms.push(code);
 localStorage.setItem('night_visited_rooms',JSON.stringify(visitedRooms));
 }
+
 const roomRef=db.ref('rooms/'+code);
 const memberRef=roomRef.child('members/'+user.uid);
-await memberRef.set({name:getDisplayName(),joinedAt:firebase.database.ServerValue.TIMESTAMP});
+
+await memberRef.set({
+name:getDisplayName(),
+joinedAt:firebase.database.ServerValue.TIMESTAMP
+});
+
 memberRef.onDisconnect().remove();
+
 $('activeRoom').style.display='block';
 $('roomCodeDisplay').textContent=code;
 $('roomStatus').textContent='🟢 Ты в комнате '+code;
+
 roomListener=roomRef.on('value',snapshot=>{
 if(!snapshot.exists()){
 $('roomStatus').textContent='Комната закрыта.';
-leaveRoom(false);return;
+leaveRoom(false);
+return;
 }
+
 const data=snapshot.val();
 const playback=data.playback||{};
+
 $('roomMovie').textContent=data.movie?'🎬 '+data.movie:'Фильм пока не выбран';
-$('playbackStatus').textContent=playback.paused?'Ⅱ Просмотр на паузе':'▶ Просмотр запущен';
+
+$('playbackStatus').textContent=
+playback.paused?'Ⅱ Просмотр на паузе':'▶ Просмотр запущен';
+
 if(data.members){
-const list=$('memberList');list.innerHTML='';
+const list=$('memberList');
+list.innerHTML='';
+
 Object.entries(data.members).forEach(([uid,member])=>{
 const item=document.createElement('div');
 item.className='member';
@@ -1001,40 +1342,68 @@ list.appendChild(item);
 });
 }
 });
+
 memberListener=roomRef.child('members').on('value',snapshot=>{
-if(!snapshot.exists()&&currentRoom===code)$('roomStatus').textContent='Ты отключён от комнаты.';
+if(!snapshot.exists()&&currentRoom===code){
+$('roomStatus').textContent='Ты отключён от комнаты.';
+}
 });
+
 showPage('watchPage',document.querySelectorAll('nav button')[2]);
 }
 
 async function syncPlayback(paused){
 if(!currentRoom||!user)return;
+
 try{
 await db.ref('rooms/'+currentRoom+'/playback').update({
-paused:paused,position:0,updatedAt:Date.now(),changedBy:user.uid
+paused:paused,
+position:0,
+updatedAt:Date.now(),
+changedBy:user.uid
 });
-}catch(error){alert('Не удалось обновить состояние: '+error.message);}
+}catch(error){
+alert('Не удалось обновить состояние: '+error.message);
+}
 }
 
 async function copyRoomCode(){
 if(!currentRoom)return;
+
 try{
 await navigator.clipboard.writeText(currentRoom);
 alert('Код комнаты скопирован: '+currentRoom);
-}catch(e){prompt('Скопируй код комнаты:',currentRoom);}
+}catch(e){
+prompt('Скопируй код комнаты:',currentRoom);
+}
 }
 
 async function leaveRoom(showMessage=true){
 if(!currentRoom)return;
+
 const code=currentRoom;
 const roomRef=db.ref('rooms/'+code);
+
 if(roomListener)roomRef.off('value',roomListener);
-if(memberListener)roomRef.child('members').off('value',memberListener);
-try{await roomRef.child('members/'+user.uid).remove();}catch(e){}
-currentRoom=null;roomListener=null;memberListener=null;
+
+if(memberListener){
+roomRef.child('members').off('value',memberListener);
+}
+
+try{
+if(user)await roomRef.child('members/'+user.uid).remove();
+}catch(e){}
+
+currentRoom=null;
+roomListener=null;
+memberListener=null;
+
 $('activeRoom').style.display='none';
 $('roomStatus').textContent='Ты покинул комнату.';
-if(showMessage)showPage('watchPage',document.querySelectorAll('nav button')[2]);
+
+if(showMessage){
+showPage('watchPage',document.querySelectorAll('nav button')[2]);
+}
 }
 
 /* START */
@@ -1044,5 +1413,6 @@ loadMovies();
 initFirebase();
 renderProfile();
 </script>
+
 </body>
 </html>
