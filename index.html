@@ -82,7 +82,7 @@ nav b{font-size:21px}
 .light-theme .movie-year,.light-theme .muted{color:#666}
 .no-animation *{transition:none!important;animation:none!important}
 
-/* PROFILE 3.3 */
+/* PROFILE */
 .profile-top{display:flex;align-items:center;gap:16px}
 .profile-avatar{width:76px;height:76px;flex-shrink:0;border-radius:50%;object-fit:cover;background:#292929;border:2px solid #e50935}
 .profile-avatar-fallback{width:76px;height:76px;flex-shrink:0;border-radius:50%;background:#350b18;border:2px solid #e50935;display:grid;place-items:center;font-size:30px}
@@ -94,6 +94,36 @@ nav b{font-size:21px}
 .profile-stat span{display:block;font-size:12px;color:#aaa;margin-top:5px}
 .profile-version{margin-top:22px;font-size:11px;color:#888}
 .light-theme .profile-stat{background:#eee}
+
+/* DETAIL 3.4 */
+.detail-hero{min-height:260px;padding:25px 20px;display:flex;flex-direction:column;justify-content:flex-end;background:#171717 center/cover no-repeat;border-radius:18px;position:relative;overflow:hidden;margin:0 18px}
+.detail-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#090909 0%,rgba(9,9,9,.65) 45%,rgba(9,9,9,.05) 100%)}
+.detail-hero-content{position:relative;z-index:1}
+.detail-kicker{font-size:11px;color:#ff849d;text-transform:uppercase;letter-spacing:1px}
+.detail-hero h1{font-size:27px;margin:10px 0}
+.detail-meta{font-size:12px;color:#ddd;line-height:1.6}
+.detail-rating{display:inline-block;background:#282828;color:#ffd45c;padding:8px 12px;border-radius:9px;margin-top:12px;font-size:13px;font-weight:bold}
+.detail-layout{display:flex;gap:16px;align-items:flex-start}
+.detail-poster{width:115px;flex-shrink:0}
+.detail-info{flex:1;min-width:0}
+.detail-info h3{margin:0 0 10px}
+.detail-info p{margin:0;font-size:12px;color:#aaa;line-height:1.5}
+.detail-description{font-size:13px;line-height:1.65;color:#ccc}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.chip{background:#292929;border:1px solid #3a3a3a;padding:7px 10px;border-radius:20px;font-size:11px;color:#ddd}
+.cast-grid{display:flex;gap:12px;overflow-x:auto;padding:5px 0 12px}
+.cast-card{width:105px;flex-shrink:0}
+.cast-photo{width:105px;height:125px;border-radius:10px;background:#292929;object-fit:cover}
+.cast-name{font-size:11px;font-weight:bold;margin-top:7px;line-height:1.3}
+.cast-role{font-size:10px;color:#888;margin-top:4px;line-height:1.3}
+.similar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.similar-grid .movie-title{font-size:11px}
+.similar-grid .movie-year{font-size:10px}
+.detail-loading{padding:20px;text-align:center;color:#999;font-size:12px}
+.light-theme .detail-description{color:#444}
+.light-theme .detail-hero:before{background:linear-gradient(0deg,rgba(0,0,0,.9),rgba(0,0,0,.15))}
+.light-theme .chip{background:#eee;color:#333;border-color:#ddd}
+.light-theme .detail-rating{background:#eee}
 </style>
 </head>
 <body>
@@ -180,88 +210,48 @@ nav b{font-size:21px}
 <p class="profile-subtitle">Участник NIGHT CINEMA 🌙</p>
 </div>
 </div>
-
 <div class="profile-stats">
-<div class="profile-stat">
-<strong id="favoriteCount">0</strong>
-<span>Избранное</span>
+<div class="profile-stat"><strong id="favoriteCount">0</strong><span>Избранное</span></div>
+<div class="profile-stat"><strong id="roomCount">0</strong><span>Комнаты</span></div>
 </div>
-<div class="profile-stat">
-<strong id="roomCount">0</strong>
-<span>Комнаты</span>
-</div>
-</div>
-
-<p class="profile-version">NIGHT CINEMA • Версия 3.3</p>
+<p class="profile-version">NIGHT CINEMA • Версия 3.4</p>
 <p id="userStatus">Проверяем подключение...</p>
-
-<button class="action" onclick="showPage('settingsPage',document.querySelectorAll('nav button')[4])">
-⚙️ Настройки приложения
-</button>
+<button class="action" onclick="showPage('settingsPage',document.querySelectorAll('nav button')[4])">⚙️ Настройки приложения</button>
 </div>
 </section>
 
 <section id="settingsPage" class="page">
 <h2>⚙️ Настройки</h2>
-
 <div class="panel">
 <h3>🎨 Внешний вид</h3>
-
 <div class="setting-row">
-<div>
-<div class="setting-name">Тема приложения</div>
-<div class="setting-description">Выбери оформление NIGHT CINEMA</div>
-</div>
+<div><div class="setting-name">Тема приложения</div><div class="setting-description">Выбери оформление NIGHT CINEMA</div></div>
 <select class="setting-select" id="themeSetting">
-<option value="dark">Тёмная</option>
-<option value="light">Светлая</option>
+<option value="dark">Тёмная</option><option value="light">Светлая</option>
 </select>
 </div>
-
 <div class="setting-row">
-<div>
-<div class="setting-name">Анимации</div>
-<div class="setting-description">Плавные переходы интерфейса</div>
-</div>
-<label class="toggle">
-<input type="checkbox" id="animationSetting" checked>
-<span></span>
-</label>
+<div><div class="setting-name">Анимации</div><div class="setting-description">Плавные переходы интерфейса</div></div>
+<label class="toggle"><input type="checkbox" id="animationSetting" checked><span></span></label>
 </div>
 </div>
 
 <div class="panel">
 <h3>🎬 Просмотр</h3>
-
 <div class="setting-row">
-<div>
-<div class="setting-name">Автоматическое продолжение</div>
-<div class="setting-description">Настройка сохранена локально. Видеопоток пока не подключён.</div>
+<div><div class="setting-name">Автоматическое продолжение</div><div class="setting-description">Настройка сохранена локально. Видеопоток пока не подключён.</div></div>
+<label class="toggle"><input type="checkbox" id="autoplaySetting"><span></span></label>
 </div>
-<label class="toggle">
-<input type="checkbox" id="autoplaySetting">
-<span></span>
-</label>
-</div>
-
 <div class="setting-row">
-<div>
-<div class="setting-name">Качество видео</div>
-<div class="setting-description">Станет доступно после подключения видеопровайдера</div>
-</div>
-<select class="setting-select" disabled>
-<option>Автоматически</option>
-</select>
+<div><div class="setting-name">Качество видео</div><div class="setting-description">Станет доступно после подключения видеопровайдера</div></div>
+<select class="setting-select" disabled><option>Автоматически</option></select>
 </div>
 </div>
 
 <div class="panel">
 <h3>🍿 Совместный просмотр</h3>
 <div class="setting-row">
-<div>
-<div class="setting-name">Firebase</div>
-<div class="setting-description" id="firebaseSettingStatus">Проверяем подключение...</div>
-</div>
+<div><div class="setting-name">Firebase</div><div class="setting-description" id="firebaseSettingStatus">Проверяем подключение...</div></div>
 <div id="firebaseIndicator">⏳</div>
 </div>
 <p class="muted">Комнаты используют Firebase Realtime Database. Настройки доступа к комнатам пока тестовые.</p>
@@ -269,24 +259,9 @@ nav b{font-size:21px}
 
 <div class="panel">
 <h3>ℹ️ О приложении</h3>
-<div class="setting-row">
-<div>
-<div class="setting-name">Название</div>
-<div class="setting-description">NIGHT CINEMA</div>
-</div>
-</div>
-<div class="setting-row">
-<div>
-<div class="setting-name">Версия</div>
-<div class="setting-description">3.3</div>
-</div>
-</div>
-<div class="setting-row">
-<div>
-<div class="setting-name">Каталог</div>
-<div class="setting-description">StreamX API</div>
-</div>
-</div>
+<div class="setting-row"><div><div class="setting-name">Название</div><div class="setting-description">NIGHT CINEMA</div></div></div>
+<div class="setting-row"><div><div class="setting-name">Версия</div><div class="setting-description">3.4</div></div></div>
+<div class="setting-row"><div><div class="setting-name">Каталог</div><div class="setting-description">StreamX API</div></div></div>
 </div>
 
 <div class="panel">
@@ -298,13 +273,48 @@ nav b{font-size:21px}
 
 <section id="detailPage" class="page">
 <button class="back" onclick="backHome()">← Назад</button>
+
+<div class="detail-hero" id="detailHero">
+<div class="detail-hero-content">
+<div class="detail-kicker" id="detailKicker">NIGHT CINEMA ORIGINAL</div>
+<h1 id="pageTitle">Загрузка...</h1>
+<div class="detail-meta" id="pageInfo"></div>
+<div class="detail-rating" id="pageRating">⭐ Рейтинг загружается...</div>
+</div>
+</div>
+
 <div class="panel">
-<img id="pagePoster" class="detail-poster" src="" alt="">
-<h2 id="pageTitle" style="margin:15px 0"></h2>
-<p id="pageInfo" class="muted"></p>
+<div class="detail-layout">
+<img id="pagePoster" class="detail-poster" src="" alt="Постер">
+<div class="detail-info">
+<h3 id="detailType">Фильм</h3>
+<p id="detailShortInfo">Загружаем информацию...</p>
+<div class="chips" id="detailGenres"></div>
+</div>
+</div>
 <button class="action" onclick="startPlayer()">▶ Смотреть</button>
 <button class="action secondary" id="pageFavorite">♡ В избранное</button>
 </div>
+
+<div class="panel">
+<h3>📝 Описание</h3>
+<p class="detail-description" id="detailDescription">Загружаем описание...</p>
+</div>
+
+<div class="panel">
+<h3>🎭 Актёры</h3>
+<div id="detailCast" class="cast-grid">
+<div class="detail-loading">Загружаем актёров...</div>
+</div>
+</div>
+
+<div class="panel">
+<h3>🎬 Похожие фильмы</h3>
+<div id="detailSimilar" class="similar-grid">
+<div class="detail-loading">Подбираем похожие фильмы...</div>
+</div>
+</div>
+
 <div class="panel" id="playerPanel" style="display:none">
 <h3>🎬 NIGHT PLAYER</h3>
 <div class="player" id="playerContainer">
@@ -312,7 +322,7 @@ nav b{font-size:21px}
 Для просмотра этого фильма пока не подключён источник видеопотока.
 </div>
 </div>
-<p class="muted">Каталог StreamX предоставляет информацию о фильмах, но не сами фильмы.</p>
+<p class="muted">Каталог StreamX предоставляет информацию о фильмах, но не сами фильмы. Для воспроизведения нужен легальный видеопровайдер или собственный видеоматериал.</p>
 </div>
 </section>
 
@@ -360,6 +370,7 @@ let currentMovie=null;
 let currentType='movie';
 let searchTimer;
 let requestNumber=0;
+let detailRequestNumber=0;
 let previousPage='home';
 
 const $=id=>document.getElementById(id);
@@ -430,7 +441,6 @@ localStorage.setItem('night_settings',JSON.stringify(settings));
 function applySettings(){
 document.body.classList.toggle('light-theme',settings.theme==='light');
 document.body.classList.toggle('no-animation',!settings.animations);
-
 $('themeSetting').value=settings.theme;
 $('animationSetting').checked=settings.animations;
 $('autoplaySetting').checked=settings.autoplay;
@@ -462,9 +472,7 @@ alert('Настройки сброшены.');
 }
 
 function updateFirebaseSetting(connected){
-$('firebaseSettingStatus').textContent=connected
-?'Подключение активно'
-:'Нет подключения';
+$('firebaseSettingStatus').textContent=connected?'Подключение активно':'Нет подключения';
 $('firebaseIndicator').textContent=connected?'🟢':'🔴';
 }
 
@@ -602,16 +610,192 @@ currentType=type;
 previousPage=$('favoritesPage').classList.contains('active')?'favoritesPage':'home';
 
 $('pageTitle').textContent=m.name||m.title||'Фильм';
-$('pageInfo').textContent=
-(type==='series'?'Сериал':'Фильм')+' • '+(m.releaseInfo||'Год неизвестен');
-
+$('pageInfo').textContent=(type==='series'?'Сериал':'Фильм')+' • '+(m.releaseInfo||'Год неизвестен');
 $('pagePoster').src=posterUrl(m);
-$('pageFavorite').textContent=
-favorites.some(item=>item.id===getId(m))?'♥ Убрать из избранного':'♡ В избранное';
+$('detailHero').style.backgroundImage=`linear-gradient(0deg,#090909,transparent),url("${API}/img/background/large/${encodeURIComponent(getId(m))}/img")`;
+$('detailKicker').textContent=type==='series'?'NIGHT CINEMA SERIES':'NIGHT CINEMA MOVIE';
+$('detailType').textContent=type==='series'?'📺 Сериал':'🎬 Фильм';
+$('detailShortInfo').textContent=m.releaseInfo||'Информация загружается...';
+$('detailDescription').textContent='Загружаем описание...';
+$('pageRating').textContent='⭐ Загружаем рейтинг...';
+$('detailGenres').innerHTML='';
+$('detailCast').innerHTML='<div class="detail-loading">Загружаем актёров...</div>';
+$('detailSimilar').innerHTML='<div class="detail-loading">Подбираем похожие фильмы...</div>';
 
+$('pageFavorite').textContent=favorites.some(item=>item.id===getId(m))?'♥ Убрать из избранного':'♡ В избранное';
 $('pageFavorite').onclick=toggleFavorite;
 $('playerPanel').style.display='none';
+
 showPage('detailPage');
+loadMovieDetails(m,type);
+}
+
+function asArray(data){
+if(Array.isArray(data))return data;
+if(!data||typeof data!=='object')return [];
+for(const key of ['metas','results','items','cast','actors','credits','similar','data']){
+if(Array.isArray(data[key]))return data[key];
+}
+if(data.data&&typeof data.data==='object'){
+for(const key of ['metas','results','items','cast','actors']){
+if(Array.isArray(data.data[key]))return data.data[key];
+}
+}
+return [];
+}
+
+function getText(...values){
+for(const value of values){
+if(typeof value==='string'&&value.trim())return value.trim();
+if(typeof value==='number')return String(value);
+}
+return '';
+}
+
+function renderGenres(data,m){
+let genres=[];
+if(Array.isArray(data.genres))genres=data.genres;
+else if(Array.isArray(data.genre))genres=data.genre;
+else if(Array.isArray(m.genres))genres=m.genres;
+
+$('detailGenres').innerHTML='';
+genres.forEach(g=>{
+const name=typeof g==='string'?g:(g.name||g.title||'');
+if(!name)return;
+const chip=document.createElement('span');
+chip.className='chip';
+chip.textContent=name;
+$('detailGenres').appendChild(chip);
+});
+}
+
+function renderCast(data){
+const list=asArray(data);
+const target=$('detailCast');
+target.innerHTML='';
+
+if(!list.length){
+target.innerHTML='<div class="detail-loading">Информация об актёрах пока недоступна.</div>';
+return;
+}
+
+list.slice(0,15).forEach(person=>{
+const name=getText(person.name,person.title,person.original_name);
+if(!name)return;
+
+const card=document.createElement('div');
+card.className='cast-card';
+
+const img=document.createElement('img');
+img.className='cast-photo';
+img.loading='lazy';
+img.alt=name;
+
+const photo=getText(person.photo,person.profile,person.image,person.poster);
+if(photo.startsWith('http'))img.src=photo;
+else{
+img.style.display='none';
+}
+
+const personName=document.createElement('div');
+personName.className='cast-name';
+personName.textContent=name;
+
+const role=document.createElement('div');
+role.className='cast-role';
+role.textContent=getText(person.character,person.role,person.job)||'Актёр';
+
+card.append(img,personName,role);
+target.appendChild(card);
+});
+
+if(!target.children.length)target.innerHTML='<div class="detail-loading">Информация об актёрах пока недоступна.</div>';
+}
+
+function renderSimilar(data,type){
+const list=asArray(data);
+const target=$('detailSimilar');
+target.innerHTML='';
+
+const filtered=list.filter(item=>getId(item)!==getId(currentMovie)).slice(0,9);
+if(!filtered.length){
+target.innerHTML='<div class="detail-loading">Похожие фильмы пока не найдены.</div>';
+return;
+}
+
+filtered.forEach(item=>{
+target.appendChild(makeCard(item,type));
+});
+}
+
+async function loadMovieDetails(m,type){
+const request=++detailRequestNumber;
+const id=getId(m);
+
+if(!id){
+$('detailDescription').textContent='Описание пока недоступно.';
+$('pageRating').textContent='⭐ Рейтинг не указан';
+$('detailCast').innerHTML='<div class="detail-loading">Информация об актёрах недоступна.</div>';
+$('detailSimilar').innerHTML='<div class="detail-loading">Похожие фильмы не найдены.</div>';
+return;
+}
+
+const endpoints=[
+`${API}/meta/${type}/${encodeURIComponent(id)}?enrich=0`,
+`${API}/scores/${type}/${encodeURIComponent(id)}`,
+`${API}/credits/${type}/${encodeURIComponent(id)}`,
+`${API}/similar/${type}/${encodeURIComponent(id)}`
+];
+
+const results=await Promise.all(endpoints.map(async url=>{
+try{
+const response=await fetch(url);
+if(!response.ok)return null;
+return await response.json();
+}catch(e){return null;}
+}));
+
+if(request!==detailRequestNumber||!currentMovie||getId(currentMovie)!==id)return;
+
+const meta=results[0]||{};
+const scores=results[1]||{};
+const credits=results[2]||{};
+const similar=results[3]||{};
+
+const info=meta.meta||meta.movie||meta.series||meta.data||meta;
+const description=getText(info.description,info.overview,info.plot,info.summary,m.description,m.overview);
+
+$('detailDescription').textContent=description||'Описание для этого фильма пока недоступно.';
+
+const rating=getText(
+scores.imdb,
+scores.rating,
+scores.score,
+scores.tmdb,
+scores.metascore,
+info.rating,
+info.imdbRating,
+m.imdbRating,
+m.rating
+);
+
+$('pageRating').textContent=rating?'⭐ Рейтинг: '+rating:'⭐ Рейтинг пока не указан';
+
+const year=getText(info.releaseInfo,info.year,m.releaseInfo);
+const runtime=getText(info.runtime,info.duration);
+const extra=[year,runtime].filter(Boolean).join(' • ');
+$('detailShortInfo').textContent=extra||'Дополнительная информация пока недоступна.';
+$('pageInfo').textContent=(type==='series'?'Сериал':'Фильм')+(year?' • '+year:'');
+
+renderGenres(info,m);
+
+let castData=credits;
+if(credits.data)castData=credits.data;
+renderCast(castData);
+
+let similarData=similar;
+if(similar.data)similarData=similar.data;
+renderSimilar(similarData,type);
 }
 
 function startPlayer(){
@@ -630,10 +814,12 @@ else favorites.push({id,movie:currentMovie,type:currentType});
 
 localStorage.setItem('night_favorites',JSON.stringify(favorites));
 
-$('pageFavorite').textContent=
-favorites.some(item=>item.id===id)?'♥ Убрать из избранного':'♡ В избранное';
+$('pageFavorite').textContent=favorites.some(item=>item.id===id)
+?'♥ Убрать из избранного'
+:'♡ В избранное';
 
 renderFavorites();
+renderProfile();
 }
 
 /* FILTERS */
@@ -716,11 +902,7 @@ createdAt:firebase.database.ServerValue.TIMESTAMP,
 host:user.uid,
 hostName:getDisplayName(),
 movie:null,
-playback:{
-paused:true,
-position:0,
-updatedAt:Date.now()
-},
+playback:{paused:true,position:0,updatedAt:Date.now()},
 members:{}
 });
 
@@ -791,13 +973,8 @@ return;
 const data=snapshot.val();
 const playback=data.playback||{};
 
-$('roomMovie').textContent=data.movie
-?'🎬 '+data.movie
-:'Фильм пока не выбран';
-
-$('playbackStatus').textContent=playback.paused
-?'Ⅱ Просмотр на паузе'
-:'▶ Просмотр запущен';
+$('roomMovie').textContent=data.movie?'🎬 '+data.movie:'Фильм пока не выбран';
+$('playbackStatus').textContent=playback.paused?'Ⅱ Просмотр на паузе':'▶ Просмотр запущен';
 
 if(data.members){
 const list=$('memberList');
@@ -875,6 +1052,7 @@ if(showMessage)showPage('watchPage',document.querySelectorAll('nav button')[2]);
 applySettings();
 loadMovies();
 initFirebase();
+renderProfile();
 </script>
 </body>
 </html>
