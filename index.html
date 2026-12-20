@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -54,7 +53,8 @@ nav b{font-size:21px}
 .muted{color:#999;font-size:13px;line-height:1.5}
 .back{background:#292929;color:white;border:0;border-radius:10px;padding:11px 15px;margin:18px}
 .detail-poster{width:115px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;flex-shrink:0}
-.player{width:100%;background:#000;border-radius:13px;margin-top:15px}
+.player{width:100%;background:#000;border-radius:13px;margin-top:15px;overflow:hidden}
+.player video{width:100%;display:block;aspect-ratio:16/9;background:#000;border-radius:13px}
 .room-code{font-size:28px;letter-spacing:3px;text-align:center;font-weight:bold;color:#ff3158;padding:15px}
 .member{padding:12px;background:#242424;border-radius:10px;margin-top:8px;font-size:13px}
 .status{font-size:12px;color:#aaa;margin-top:10px}
@@ -201,7 +201,7 @@ nav b{font-size:21px}
 <div class="profile-stat"><strong id="favoriteCount">0</strong><span>Избранное</span></div>
 <div class="profile-stat"><strong id="roomCount">0</strong><span>Комнаты</span></div>
 </div>
-<p class="profile-version">NIGHT CINEMA • Версия 3.6</p>
+<p class="profile-version">NIGHT CINEMA • Версия 3.7</p>
 <p id="userStatus">Проверяем подключение...</p>
 <button class="action" onclick="showPage('settingsPage',document.querySelectorAll('nav button')[4])">⚙️ Настройки приложения</button>
 </div>
@@ -225,11 +225,11 @@ nav b{font-size:21px}
 <div class="panel">
 <h3>🎬 Просмотр</h3>
 <div class="setting-row">
-<div><div class="setting-name">Автоматическое продолжение</div><div class="setting-description">Настройка сохранена локально. Видеопоток пока не подключён.</div></div>
+<div><div class="setting-name">Автоматическое продолжение</div><div class="setting-description">Настройка сохранена локально. Плеер использует тестовое видео.</div></div>
 <label class="toggle"><input type="checkbox" id="autoplaySetting"><span></span></label>
 </div>
 <div class="setting-row">
-<div><div class="setting-name">Качество видео</div><div class="setting-description">Станет доступно после подключения видеопровайдера</div></div>
+<div><div class="setting-name">Качество видео</div><div class="setting-description">Зависит от тестового видеопотока</div></div>
 <select class="setting-select" disabled><option>Автоматически</option></select>
 </div>
 </div>
@@ -239,12 +239,12 @@ nav b{font-size:21px}
 <div><div class="setting-name">Firebase</div><div class="setting-description" id="firebaseSettingStatus">Проверяем подключение...</div></div>
 <div id="firebaseIndicator">⏳</div>
 </div>
-<p class="muted">Комнаты используют Firebase Realtime Database. Настройки доступа к комнатам пока тестовые.</p>
+<p class="muted">Комнаты используют Firebase Realtime Database. Текущие тестовые правила доступа необходимо ограничить перед публичным запуском.</p>
 </div>
 <div class="panel">
 <h3>ℹ️ О приложении</h3>
 <div class="setting-row"><div><div class="setting-name">Название</div><div class="setting-description">NIGHT CINEMA</div></div></div>
-<div class="setting-row"><div><div class="setting-name">Версия</div><div class="setting-description">3.6</div></div></div>
+<div class="setting-row"><div><div class="setting-name">Версия</div><div class="setting-description">3.7</div></div></div>
 <div class="setting-row"><div><div class="setting-name">Каталог</div><div class="setting-description">StreamX API</div></div></div>
 </div>
 <div class="panel">
@@ -288,14 +288,17 @@ nav b{font-size:21px}
 <h3>🎬 Похожие фильмы</h3>
 <div id="detailSimilar" class="similar-grid"><div class="detail-loading">Подбираем похожие фильмы...</div></div>
 </div>
+
 <div class="panel" id="playerPanel" style="display:none">
 <h3>🎬 NIGHT PLAYER</h3>
 <div class="player" id="playerContainer">
-<div style="padding:20px;color:#aaa;font-size:13px">
-Для просмотра этого фильма пока не подключён источник видеопотока.
+<video id="nightVideo" controls playsinline preload="metadata">
+<source src="https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+Твой браузер не поддерживает воспроизведение видео.
+</video>
 </div>
-</div>
-<p class="muted">Каталог StreamX предоставляет информацию о фильмах, но не сами фильмы. Для воспроизведения нужен легальный видеопровайдер или собственный видеоматериал.</p>
+<p class="muted">Тестовый ролик Big Buck Bunny для проверки NIGHT PLAYER. Это демонстрационное видео, а не фильм из каталога.</p>
+<div id="videoStatus" class="status">Готов к воспроизведению.</div>
 </div>
 </section>
 
@@ -313,6 +316,7 @@ tg?.ready();
 tg?.expand();
 
 const API='https://api.streamx.qzz.io';
+const TEST_VIDEO='https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
 
 const firebaseConfig={
 apiKey:"AIzaSyD-CfHcAPshWBdXyaRfHQwQxIbIiJlJmXI",
@@ -450,6 +454,7 @@ if(id==='settingsPage')applySettings();
 }
 
 function backHome(){
+stopPlayer();
 $('playerPanel').style.display='none';
 showPage(previousPage);
 }
@@ -523,6 +528,7 @@ favorites.forEach(item=>$('favorites').appendChild(makeCard(item.movie,item.type
 /* MOVIE DETAILS */
 
 function openMovie(m,type){
+stopPlayer();
 currentMovie=m;
 currentType=type;
 previousPage=$('favoritesPage').classList.contains('active')?'favoritesPage':'home';
@@ -626,69 +632,44 @@ return;
 filtered.forEach(item=>target.appendChild(makeCard(item,type)));
 }
 
-/* ПЕРЕВОД ОПИСАНИЙ НА РУССКИЙ */
+/* ПЕРЕВОД ОПИСАНИЙ */
 
 async function translateDescription(text){
 if(!text)return '';
-
 const original=text.trim();
 if(!original)return '';
-
-/* Если описание уже на русском, оставляем его как есть */
 if(/[А-Яа-яЁё]/.test(original))return original;
-
-/* Проверяем сохранённый перевод */
 const cacheKey='night_translation_'+encodeURIComponent(original.slice(0,100));
-
 try{
 const cached=localStorage.getItem(cacheKey);
 if(cached)return cached;
 }catch(e){}
-
-/* Переводим текст через MyMemory */
 try{
 const limitedText=original.slice(0,4500);
 const url='https://api.mymemory.translated.net/get?q='+
 encodeURIComponent(limitedText)+'&langpair=en|ru';
-
 const response=await fetch(url);
 if(!response.ok)throw new Error('Translation service unavailable');
-
 const data=await response.json();
 const translated=data?.responseData?.translatedText;
-
-if(!translated||data.responseStatus!==200){
-throw new Error('Translation failed');
-}
-
-/* Декодируем HTML-символы в ответе переводчика */
+if(!translated||data.responseStatus!==200)throw new Error('Translation failed');
 const decoder=document.createElement('textarea');
 decoder.innerHTML=translated;
 const result=decoder.value.trim();
-
-/* Не сохраняем пустой или неудачный перевод */
-if(!result||!/[А-Яа-яЁё]/.test(result)){
-throw new Error('Russian translation not found');
-}
-
-try{
-localStorage.setItem(cacheKey,result);
-}catch(e){}
-
+if(!result||!/[А-Яа-яЁё]/.test(result))throw new Error('Russian translation not found');
+try{localStorage.setItem(cacheKey,result);}catch(e){}
 return result;
-
 }catch(error){
 console.warn('Translation error:',error);
 return 'Не удалось перевести описание. Попробуй открыть страницу ещё раз позже.';
 }
 }
 
-/* ЗАГРУЗКА ИНФОРМАЦИИ О ФИЛЬМЕ */
+/* ЗАГРУЗКА ИНФОРМАЦИИ */
 
 async function loadMovieDetails(m,type){
 const request=++detailRequestNumber;
 const id=getId(m);
-
 if(!id){
 $('detailDescription').textContent='Описание пока недоступно.';
 $('pageRating').textContent='⭐ Рейтинг не указан';
@@ -696,7 +677,6 @@ $('detailCast').innerHTML='<div class="detail-loading">Информация об
 $('detailSimilar').innerHTML='<div class="detail-loading">Похожие фильмы не найдены.</div>';
 return;
 }
-
 async function getJSON(url){
 try{
 const response=await fetch(url);
@@ -704,70 +684,78 @@ if(!response.ok)return null;
 return await response.json();
 }catch(e){return null;}
 }
-
 const [metaData,scores,credits,similar]=await Promise.all([
 getJSON(`${API}/meta/${type}/${encodeURIComponent(id)}`),
 getJSON(`${API}/scores/${type}/${encodeURIComponent(id)}`),
 getJSON(`${API}/credits/${type}/${encodeURIComponent(id)}`),
 getJSON(`${API}/similar/${type}/${encodeURIComponent(id)}`)
 ]);
-
 if(request!==detailRequestNumber||!currentMovie||getId(currentMovie)!==id)return;
-
 const info=metaData?.meta||metaData?.data||metaData||{};
 const wiki=info.wiki||{};
-
-const description=getText(
-info.description,
-info.overview,
-info.plot,
-info.summary,
-wiki.extract,
-wiki.description,
-m.description,
-m.overview
-);
-
+const description=getText(info.description,info.overview,info.plot,info.summary,wiki.extract,wiki.description,m.description,m.overview);
 if(description){
 $('detailDescription').textContent='Переводим описание...';
 const translated=await translateDescription(description);
-
 if(request!==detailRequestNumber||!currentMovie||getId(currentMovie)!==id)return;
-
 $('detailDescription').textContent=translated;
 }else{
 $('detailDescription').textContent='Описание для этого фильма пока недоступно.';
 }
-
 const imdb=scores?.imdb?.rating;
 const rotten=scores?.rottenTomatoes?.critics?.score;
 const metacritic=scores?.metacritic?.critics?.score;
 const rating=imdb??rotten??metacritic??info.imdbRating??m.imdbRating;
-
-$('pageRating').textContent=
-rating!==undefined&&rating!==null
-?'⭐ Рейтинг: '+rating+(imdb!==undefined&&imdb!==null?' / 10':'')
-:'⭐ Рейтинг пока не указан';
-
+$('pageRating').textContent=rating!==undefined&&rating!==null?'⭐ Рейтинг: '+rating+(imdb!==undefined&&imdb!==null?' / 10':''):'⭐ Рейтинг пока не указан';
 const year=getText(info.releaseInfo,info.year,m.releaseInfo);
 const runtime=getText(info.runtime,info.duration,info.facts?.runtimeMinutes);
-
-$('detailShortInfo').textContent=
-[year,runtime].filter(Boolean).join(' • ')||
-'Дополнительная информация пока недоступна.';
-
-$('pageInfo').textContent=
-(type==='series'?'Сериал':'Фильм')+(year?' • '+year:'');
-
+$('detailShortInfo').textContent=[year,runtime].filter(Boolean).join(' • ')||'Дополнительная информация пока недоступна.';
+$('pageInfo').textContent=(type==='series'?'Сериал':'Фильм')+(year?' • '+year:'');
 renderGenres(info,m);
 renderCast(credits||{});
 renderSimilar(similar||{},type);
 }
 
+/* NIGHT PLAYER */
+
 function startPlayer(){
-$('playerPanel').style.display='block';
-$('playerPanel').scrollIntoView({behavior:'smooth'});
+const panel=$('playerPanel');
+const video=$('nightVideo');
+panel.style.display='block';
+panel.scrollIntoView({behavior:'smooth',block:'start'});
+if(!video)return;
+if(video.error){
+video.src=TEST_VIDEO;
+video.load();
 }
+$('videoStatus').textContent='Нажми Play, чтобы запустить тестовый ролик.';
+if(settings.autoplay){
+const promise=video.play();
+if(promise&&promise.catch){
+promise.catch(()=>{$('videoStatus').textContent='Нажми Play для запуска видео.';});
+}
+}
+}
+
+function stopPlayer(){
+const video=$('nightVideo');
+if(video&&!video.paused)video.pause();
+}
+
+$('nightVideo').addEventListener('playing',()=>{
+$('videoStatus').textContent='▶ Видео воспроизводится';
+});
+$('nightVideo').addEventListener('pause',()=>{
+$('videoStatus').textContent='Ⅱ Видео на паузе';
+});
+$('nightVideo').addEventListener('ended',()=>{
+$('videoStatus').textContent='Видео завершено.';
+});
+$('nightVideo').addEventListener('error',()=>{
+$('videoStatus').textContent='Не удалось загрузить видео. Проверь подключение к интернету.';
+});
+
+/* ИЗБРАННОЕ */
 
 function toggleFavorite(){
 if(!currentMovie)return;
@@ -776,8 +764,7 @@ const index=favorites.findIndex(item=>item.id===id);
 if(index!==-1)favorites.splice(index,1);
 else favorites.push({id,movie:currentMovie,type:currentType});
 localStorage.setItem('night_favorites',JSON.stringify(favorites));
-$('pageFavorite').textContent=favorites.some(item=>item.id===id)
-?'♥ Убрать из избранного':'♡ В избранное';
+$('pageFavorite').textContent=favorites.some(item=>item.id===id)?'♥ Убрать из избранного':'♡ В избранное';
 renderFavorites();renderProfile();
 }
 
@@ -873,15 +860,11 @@ localStorage.setItem('night_visited_rooms',JSON.stringify(visitedRooms));
 }
 const roomRef=db.ref('rooms/'+code);
 const memberRef=roomRef.child('members/'+user.uid);
-await memberRef.set({
-name:getDisplayName(),
-joinedAt:firebase.database.ServerValue.TIMESTAMP
-});
+await memberRef.set({name:getDisplayName(),joinedAt:firebase.database.ServerValue.TIMESTAMP});
 memberRef.onDisconnect().remove();
 $('activeRoom').style.display='block';
 $('roomCodeDisplay').textContent=code;
 $('roomStatus').textContent='🟢 Ты в комнате '+code;
-
 roomListener=roomRef.on('value',snapshot=>{
 if(!snapshot.exists()){
 $('roomStatus').textContent='Комната закрыта.';
@@ -901,7 +884,6 @@ list.appendChild(item);
 });
 }
 });
-
 memberListener=roomRef.child('members').on('value',snapshot=>{
 if(!snapshot.exists()&&currentRoom===code)$('roomStatus').textContent='Ты отключён от комнаты.';
 });
