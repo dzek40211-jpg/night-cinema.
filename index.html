@@ -14,7 +14,8 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif;padding-bottom:90px}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif;padding-bottom:90px;transition:background .2s,color .2s}
+body.light-theme{background:#f2f2f2;color:#151515}
 header{padding:22px 18px 12px;display:flex;justify-content:space-between}
 .logo{font-size:23px;font-weight:900;letter-spacing:1px}
 .logo span{color:#e50935}
@@ -39,8 +40,8 @@ button.active{background:#e50935!important;border-color:#e50935!important;color:
 .movie-title{font-size:13px;font-weight:bold;margin-top:9px;line-height:1.35}
 .movie-year{font-size:11px;color:#888;margin-top:5px}
 .empty{padding:30px 18px;color:#888;text-align:center;grid-column:1/-1}
-nav{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #292929;display:flex;justify-content:space-around;padding:12px 4px calc(12px + env(safe-area-inset-bottom));z-index:5}
-nav button{background:none;border:0;color:#888;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #292929;display:flex;justify-content:space-around;padding:12px 2px calc(12px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:#888;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:5px}
 nav button.active{color:#ff3158}
 nav b{font-size:21px}
 .page{display:none}
@@ -59,6 +60,27 @@ nav b{font-size:21px}
 .member{padding:12px;background:#242424;border-radius:10px;margin-top:8px;font-size:13px}
 .status{font-size:12px;color:#aaa;margin-top:10px}
 .room-input{margin-top:12px}
+
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:16px 0;border-bottom:1px solid #303030}
+.setting-row:last-child{border-bottom:0}
+.setting-name{font-size:14px;font-weight:bold}
+.setting-description{font-size:11px;color:#999;margin-top:5px;line-height:1.4}
+.setting-select{background:#292929;color:white;border:1px solid #444;border-radius:9px;padding:10px;max-width:130px}
+.toggle{width:48px;height:27px;position:relative;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle span{position:absolute;inset:0;background:#444;border-radius:20px;cursor:pointer;transition:.2s}
+.toggle span:before{content:"";position:absolute;width:19px;height:19px;left:4px;top:4px;background:white;border-radius:50%;transition:.2s}
+.toggle input:checked+span{background:#e50935}
+.toggle input:checked+span:before{transform:translateX(21px)}
+.light-theme .panel{background:#fff;border-color:#ddd}
+.light-theme input{background:#fff;color:#111;border-color:#ddd}
+.light-theme nav{background:#fff;border-color:#ddd}
+.light-theme nav button{color:#666}
+.light-theme .setting-select{background:#eee;color:#111}
+.light-theme .setting-row{border-color:#ddd}
+.light-theme .secondary{background:#ddd;color:#222}
+.light-theme .movie-year,.light-theme .muted{color:#666}
+.no-animation *{transition:none!important;animation:none!important}
 </style>
 </head>
 <body>
@@ -111,13 +133,9 @@ nav b{font-size:21px}
 <div class="panel">
 <h2 style="margin:0 0 12px">🍿 Совместный просмотр</h2>
 <p>Создавай комнату и приглашай друзей по коду.</p>
-
 <button class="action" onclick="createRoom()">＋ Создать комнату</button>
-
 <input class="room-input" id="joinCode" placeholder="Введи код комнаты">
-
 <button class="action secondary" onclick="joinRoom()">Войти по коду</button>
-
 <div id="roomStatus" class="status">Подключаемся к Firebase...</div>
 </div>
 
@@ -125,19 +143,15 @@ nav b{font-size:21px}
 <h3>🌙 Комната просмотра</h3>
 <div class="room-code" id="roomCodeDisplay"></div>
 <button class="action secondary" onclick="copyRoomCode()">Скопировать приглашение</button>
-
 <p id="roomMovie">Фильм пока не выбран</p>
 <p id="playbackStatus" class="status">Ожидание...</p>
-
 <div id="members">
 <h3 style="margin-top:20px">👥 Участники</h3>
 <div id="memberList"></div>
 </div>
-
 <h3 style="margin-top:22px">Управление просмотром</h3>
 <button class="action" onclick="syncPlayback(false)">▶ Запустить / Продолжить</button>
 <button class="action secondary" onclick="syncPlayback(true)">Ⅱ Пауза</button>
-
 <button class="action secondary" onclick="leaveRoom()">Покинуть комнату</button>
 <p class="muted">Сейчас синхронизируются команды комнаты. Для синхронного просмотра фильма потребуется подключённый видеопоток.</p>
 </div>
@@ -147,8 +161,103 @@ nav b{font-size:21px}
 <div class="panel">
 <h2 style="margin:0 0 12px">🌙 NIGHT CINEMA</h2>
 <p>Твой личный ночной кинотеатр.</p>
-<p>Версия приложения: 3.1</p>
+<p>Версия приложения: 3.2</p>
 <p id="userStatus">Проверяем подключение...</p>
+</div>
+</section>
+
+<section id="settingsPage" class="page">
+<h2>⚙️ Настройки</h2>
+
+<div class="panel">
+<h3>🎨 Внешний вид</h3>
+
+<div class="setting-row">
+<div>
+<div class="setting-name">Тема приложения</div>
+<div class="setting-description">Выбери оформление NIGHT CINEMA</div>
+</div>
+<select class="setting-select" id="themeSetting">
+<option value="dark">Тёмная</option>
+<option value="light">Светлая</option>
+</select>
+</div>
+
+<div class="setting-row">
+<div>
+<div class="setting-name">Анимации</div>
+<div class="setting-description">Плавные переходы интерфейса</div>
+</div>
+<label class="toggle">
+<input type="checkbox" id="animationSetting" checked>
+<span></span>
+</label>
+</div>
+</div>
+
+<div class="panel">
+<h3>🎬 Просмотр</h3>
+
+<div class="setting-row">
+<div>
+<div class="setting-name">Автоматическое продолжение</div>
+<div class="setting-description">Настройка сохранена локально. Видеопоток пока не подключён.</div>
+</div>
+<label class="toggle">
+<input type="checkbox" id="autoplaySetting">
+<span></span>
+</label>
+</div>
+
+<div class="setting-row">
+<div>
+<div class="setting-name">Качество видео</div>
+<div class="setting-description">Станет доступно после подключения видеопровайдера</div>
+</div>
+<select class="setting-select" disabled>
+<option>Автоматически</option>
+</select>
+</div>
+</div>
+
+<div class="panel">
+<h3>🍿 Совместный просмотр</h3>
+<div class="setting-row">
+<div>
+<div class="setting-name">Firebase</div>
+<div class="setting-description" id="firebaseSettingStatus">Проверяем подключение...</div>
+</div>
+<div id="firebaseIndicator">⏳</div>
+</div>
+<p class="muted">Комнаты используют Firebase Realtime Database. Настройки доступа к комнатам пока тестовые.</p>
+</div>
+
+<div class="panel">
+<h3>ℹ️ О приложении</h3>
+<div class="setting-row">
+<div>
+<div class="setting-name">Название</div>
+<div class="setting-description">NIGHT CINEMA</div>
+</div>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-name">Версия</div>
+<div class="setting-description">3.2</div>
+</div>
+</div>
+<div class="setting-row">
+<div>
+<div class="setting-name">Каталог</div>
+<div class="setting-description">StreamX API</div>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<h3>♻️ Сброс настроек</h3>
+<p>Вернуть оформление и параметры к первоначальным значениям.</p>
+<button class="action secondary" onclick="resetSettings()">Сбросить настройки</button>
 </div>
 </section>
 
@@ -177,6 +286,7 @@ nav b{font-size:21px}
 <button onclick="showPage('favoritesPage',this)"><b>♡</b>Избранное</button>
 <button onclick="showPage('watchPage',this)"><b>🍿</b>Вместе</button>
 <button onclick="showPage('profilePage',this)"><b>☻</b>Профиль</button>
+<button onclick="showPage('settingsPage',this)"><b>⚙</b>Настройки</button>
 </nav>
 
 <script>
@@ -230,17 +340,95 @@ function getDisplayName(){
 return tg?.initDataUnsafe?.user?.first_name||'Гость';
 }
 
+/* SETTINGS */
+
+const defaultSettings={
+theme:'dark',
+animations:true,
+autoplay:false
+};
+
+function getSettings(){
+try{
+return {...defaultSettings,...JSON.parse(localStorage.getItem('night_settings')||'{}')};
+}catch(e){
+return {...defaultSettings};
+}
+}
+
+let settings=getSettings();
+
+function saveSettings(){
+localStorage.setItem('night_settings',JSON.stringify(settings));
+}
+
+function applySettings(){
+document.body.classList.toggle('light-theme',settings.theme==='light');
+document.body.classList.toggle('no-animation',!settings.animations);
+
+$('themeSetting').value=settings.theme;
+$('animationSetting').checked=settings.animations;
+$('autoplaySetting').checked=settings.autoplay;
+}
+
+$('themeSetting').addEventListener('change',e=>{
+settings.theme=e.target.value;
+saveSettings();
+applySettings();
+});
+
+$('animationSetting').addEventListener('change',e=>{
+settings.animations=e.target.checked;
+saveSettings();
+applySettings();
+});
+
+$('autoplaySetting').addEventListener('change',e=>{
+settings.autoplay=e.target.checked;
+saveSettings();
+});
+
+function resetSettings(){
+if(!confirm('Сбросить все настройки приложения?'))return;
+settings={...defaultSettings};
+saveSettings();
+applySettings();
+alert('Настройки сброшены.');
+}
+
+function updateFirebaseSetting(connected){
+$('firebaseSettingStatus').textContent=connected
+?'Подключение активно'
+:'Нет подключения';
+$('firebaseIndicator').textContent=connected?'🟢':'🔴';
+}
+
+/* FIREBASE */
+
 async function initFirebase(){
 try{
 const result=await auth.signInAnonymously();
 user=result.user;
 $('roomStatus').textContent='🟢 Firebase подключён';
 $('userStatus').textContent='🟢 Подключение активно';
+updateFirebaseSetting(true);
 }catch(error){
 $('roomStatus').textContent='Ошибка подключения: '+error.message;
 $('userStatus').textContent='Нет подключения';
+updateFirebaseSetting(false);
 }
 }
+
+auth.onAuthStateChanged(u=>{
+if(u){
+user=u;
+$('roomStatus').textContent='🟢 Firebase подключён';
+$('userStatus').textContent='🟢 Авторизация активна';
+updateFirebaseSetting(true);
+}
+});
+
+/* NAVIGATION */
 
 function showPage(id,button){
 document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -249,12 +437,15 @@ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'))
 if(button)button.classList.add('active');
 $('searchBox').style.display=id==='home'?'block':'none';
 if(id==='favoritesPage')renderFavorites();
+if(id==='settingsPage')applySettings();
 }
 
 function backHome(){
 $('playerPanel').style.display='none';
 showPage(previousPage);
 }
+
+/* CATALOG */
 
 function makeCard(m,type=currentType){
 const card=document.createElement('div');
@@ -365,6 +556,8 @@ favorites.some(item=>item.id===id)?'♥ Убрать из избранного':
 renderFavorites();
 }
 
+/* FILTERS */
+
 document.querySelectorAll('.switcher button').forEach(btn=>{
 btn.addEventListener('click',()=>{
 document.querySelectorAll('.switcher button').forEach(b=>b.classList.remove('active'));
@@ -415,180 +608,4 @@ $('movies').innerHTML='<div class="empty">Ошибка поиска</div>';
 /* FIREBASE ROOMS */
 
 function makeRoomCode(){
-return Math.random().toString(36).substring(2,7).toUpperCase();
-}
-
-async function createRoom(){
-if(!user){
-alert('Подключение к Firebase ещё не готово.');
-return;
-}
-
-try{
-const code=makeRoomCode();
-const roomRef=db.ref('rooms/'+code);
-
-await roomRef.set({
-createdAt:firebase.database.ServerValue.TIMESTAMP,
-host:user.uid,
-hostName:getDisplayName(),
-movie:null,
-playback:{
-paused:true,
-position:0,
-updatedAt:Date.now()
-},
-members:{}
-});
-
-await enterRoom(code);
-}catch(error){
-alert('Не удалось создать комнату: '+error.message);
-}
-}
-
-async function joinRoom(){
-const code=$('joinCode').value.trim().toUpperCase();
-
-if(!code){
-alert('Введи код комнаты.');
-return;
-}
-if(!user){
-alert('Подключение ещё не готово.');
-return;
-}
-
-try{
-const snapshot=await db.ref('rooms/'+code).once('value');
-
-if(!snapshot.exists()){
-alert('Комната не найдена.');
-return;
-}
-
-await enterRoom(code);
-}catch(error){
-alert('Ошибка входа: '+error.message);
-}
-}
-
-async function enterRoom(code){
-if(currentRoom)await leaveRoom(false);
-
-currentRoom=code;
-const roomRef=db.ref('rooms/'+code);
-const memberRef=roomRef.child('members/'+user.uid);
-
-await memberRef.set({
-name:getDisplayName(),
-joinedAt:firebase.database.ServerValue.TIMESTAMP
-});
-
-memberRef.onDisconnect().remove();
-
-$('activeRoom').style.display='block';
-$('roomCodeDisplay').textContent=code;
-$('roomStatus').textContent='🟢 Ты в комнате '+code;
-
-roomListener=roomRef.on('value',snapshot=>{
-if(!snapshot.exists()){
-$('roomStatus').textContent='Комната закрыта.';
-leaveRoom(false);
-return;
-}
-
-const data=snapshot.val();
-const playback=data.playback||{};
-
-$('roomMovie').textContent=data.movie
-?'🎬 '+data.movie
-:'Фильм пока не выбран';
-
-$('playbackStatus').textContent=playback.paused
-?'Ⅱ Просмотр на паузе'
-:'▶ Просмотр запущен';
-
-if(data.members){
-const list=$('memberList');
-list.innerHTML='';
-
-Object.entries(data.members).forEach(([uid,member])=>{
-const item=document.createElement('div');
-item.className='member';
-item.textContent=(member.name||'Участник')+(uid===data.host?' 👑':'');
-list.appendChild(item);
-});
-}
-});
-
-memberListener=roomRef.child('members').on('value',snapshot=>{
-if(!snapshot.exists()&&currentRoom===code){
-$('roomStatus').textContent='Ты отключён от комнаты.';
-}
-});
-
-showPage('watchPage',document.querySelectorAll('nav button')[2]);
-}
-
-async function syncPlayback(paused){
-if(!currentRoom||!user)return;
-
-try{
-await db.ref('rooms/'+currentRoom+'/playback').update({
-paused:paused,
-position:0,
-updatedAt:Date.now(),
-changedBy:user.uid
-});
-}catch(error){
-alert('Не удалось обновить состояние: '+error.message);
-}
-}
-
-async function copyRoomCode(){
-if(!currentRoom)return;
-try{
-await navigator.clipboard.writeText(currentRoom);
-alert('Код комнаты скопирован: '+currentRoom);
-}catch(e){
-prompt('Скопируй код комнаты:',currentRoom);
-}
-}
-
-async function leaveRoom(showMessage=true){
-if(!currentRoom)return;
-
-const code=currentRoom;
-const roomRef=db.ref('rooms/'+code);
-
-if(roomListener)roomRef.off('value',roomListener);
-if(memberListener)roomRef.child('members').off('value',memberListener);
-
-try{
-await roomRef.child('members/'+user.uid).remove();
-}catch(e){}
-
-currentRoom=null;
-roomListener=null;
-memberListener=null;
-
-$('activeRoom').style.display='none';
-$('roomStatus').textContent='Ты покинул комнату.';
-
-if(showMessage)showPage('watchPage',document.querySelectorAll('nav button')[2]);
-}
-
-auth.onAuthStateChanged(u=>{
-if(u){
-user=u;
-$('roomStatus').textContent='🟢 Firebase подключён';
-$('userStatus').textContent='🟢 Авторизация активна';
-}
-});
-
-loadMovies();
-initFirebase();
-</script>
-</body>
-</html>
+retur
