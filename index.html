@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -201,7 +202,7 @@ nav b{font-size:21px}
 <div class="profile-stat"><strong id="favoriteCount">0</strong><span>Избранное</span></div>
 <div class="profile-stat"><strong id="roomCount">0</strong><span>Комнаты</span></div>
 </div>
-<p class="profile-version">NIGHT CINEMA • Версия 3.7</p>
+<p class="profile-version">NIGHT CINEMA • Версия 3.8</p>
 <p id="userStatus">Проверяем подключение...</p>
 <button class="action" onclick="showPage('settingsPage',document.querySelectorAll('nav button')[4])">⚙️ Настройки приложения</button>
 </div>
@@ -244,7 +245,7 @@ nav b{font-size:21px}
 <div class="panel">
 <h3>ℹ️ О приложении</h3>
 <div class="setting-row"><div><div class="setting-name">Название</div><div class="setting-description">NIGHT CINEMA</div></div></div>
-<div class="setting-row"><div><div class="setting-name">Версия</div><div class="setting-description">3.7</div></div></div>
+<div class="setting-row"><div><div class="setting-name">Версия</div><div class="setting-description">3.8</div></div></div>
 <div class="setting-row"><div><div class="setting-name">Каталог</div><div class="setting-description">StreamX API</div></div></div>
 </div>
 <div class="panel">
@@ -293,11 +294,11 @@ nav b{font-size:21px}
 <h3>🎬 NIGHT PLAYER</h3>
 <div class="player" id="playerContainer">
 <video id="nightVideo" controls playsinline preload="metadata">
-<source src="https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+<source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
 Твой браузер не поддерживает воспроизведение видео.
 </video>
 </div>
-<p class="muted">Тестовый ролик Big Buck Bunny для проверки NIGHT PLAYER. Это демонстрационное видео, а не фильм из каталога.</p>
+<p class="muted">Тестовый ролик для проверки NIGHT PLAYER. Это демонстрационное видео, а не фильм из каталога.</p>
 <div id="videoStatus" class="status">Готов к воспроизведению.</div>
 </div>
 </section>
@@ -316,7 +317,7 @@ tg?.ready();
 tg?.expand();
 
 const API='https://api.streamx.qzz.io';
-const TEST_VIDEO='https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
+const TEST_VIDEO='https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
 
 const firebaseConfig={
 apiKey:"AIzaSyD-CfHcAPshWBdXyaRfHQwQxIbIiJlJmXI",
@@ -724,15 +725,20 @@ const video=$('nightVideo');
 panel.style.display='block';
 panel.scrollIntoView({behavior:'smooth',block:'start'});
 if(!video)return;
-if(video.error){
+
+if(video.currentSrc!==TEST_VIDEO){
 video.src=TEST_VIDEO;
 video.load();
 }
+
 $('videoStatus').textContent='Нажми Play, чтобы запустить тестовый ролик.';
+
 if(settings.autoplay){
 const promise=video.play();
 if(promise&&promise.catch){
-promise.catch(()=>{$('videoStatus').textContent='Нажми Play для запуска видео.';});
+promise.catch(()=>{
+$('videoStatus').textContent='Нажми Play для запуска видео.';
+});
 }
 }
 }
