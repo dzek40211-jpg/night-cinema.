@@ -608,4 +608,156 @@ $('movies').innerHTML='<div class="empty">Ошибка поиска</div>';
 /* FIREBASE ROOMS */
 
 function makeRoomCode(){
-retur
+return Math.random().toString(36).substring(2,7).toUpperCase();
+}
+
+async function createRoom(){
+if(!user){
+alert('Подключение к Firebase ещё не готово.');
+return;
+}
+try{
+const code=makeRoomCode();
+const roomRef=db.ref('rooms/'+code);
+await roomRef.set({
+createdAt:firebase.database.ServerValue.TIMESTAMP,
+host:user.uid,
+hostName:getDisplayName(),
+movie:null,
+playback:{
+paused:true,
+position:0,
+updatedAt:Date.now()
+},
+members:{}
+});
+await enterRoom(code);
+}catch(error){
+alert('Не удалось создать комнату: '+error.message);
+}
+}
+
+async function joinRoom(){
+const code=$('joinCode').value.trim().toUpperCase();
+if(!code){
+alert('Введи код комнаты.');
+return;
+}
+if(!user){
+alert('Подключение ещё не готово.');
+return;
+}
+try{
+const snapshot=await db.ref('rooms/'+code).once('value');
+if(!snapshot.exists()){
+alert('Комната не найдена.');
+return;
+}
+await enterRoom(code);
+}catch(error){
+alert('Ошибка входа: '+error.message);
+}
+}
+
+async function enterRoom(code){
+if(currentRoom)await leaveRoom(false);
+currentRoom=code;
+const roomRef=db.ref('rooms/'+code);
+const memberRef=roomRef.child('members/'+user.uid);
+
+await memberRef.set({
+name:getDisplayName(),
+joinedAt:firebase.database.ServerValue.TIMESTAMP
+});
+
+memberRef.onDisconnect().remove();
+
+$('activeRoom').style.display='block';
+$('roomCodeDisplay').textContent=code;
+$('roomStatus').textContent='🟢 Ты в комнате '+code;
+
+roomListener=roomRef.on('value',snapshot=>{
+if(!snapshot.exists()){
+$('roomStatus').textContent='Комната закрыта.';
+leaveRoom(false);
+return;
+}
+const data=snapshot.val();
+const playback=data.playback||{};
+$('roomMovie').textContent=data.movie
+?'🎬 '+data.movie
+:'Фильм пока не выбран';
+$('playbackStatus').textContent=playback.paused
+?'Ⅱ Просмотр на паузе'
+:'▶ Просмотр запущен';
+
+if(data.members){
+const list=$('memberList');
+list.innerHTML='';
+Object.entries(data.members).forEach(([uid,member])=>{
+const item=document.createElement('div');
+item.className='member';
+item.textContent=(member.name||'Участник')+(uid===data.host?' 👑':'');
+list.appendChild(item);
+});
+}
+});
+
+memberListener=roomRef.child('members').on('value',snapshot=>{
+if(!snapshot.exists()&&currentRoom===code){
+$('roomStatus').textContent='Ты отключён от комнаты.';
+}
+});
+
+showPage('watchPage',document.querySelectorAll('nav button')[2]);
+}
+
+async function syncPlayback(paused){
+if(!currentRoom||!user)return;
+try{
+await db.ref('rooms/'+currentRoom+'/playback').update({
+paused:paused,
+position:0,
+updatedAt:Date.now(),
+changedBy:user.uid
+});
+}catch(error){
+alert('Не удалось обновить состояние: '+error.message);
+}
+}
+
+async function copyRoomCode(){
+if(!currentRoom)return;
+try{
+await navigator.clipboard.writeText(currentRoom);
+alert('Код комнаты скопирован: '+currentRoom);
+}catch(e){
+prompt('Скопируй код комнаты:',currentRoom);
+}
+}
+
+async function leaveRoom(showMessage=true){
+if(!currentRoom)return;
+const code=currentRoom;
+const roomRef=db.ref('rooms/'+code);
+if(roomListener)roomRef.off('value',roomListener);
+if(memberListener)roomRef.child('members').off('value',memberListener);
+try{
+await roomRef.child('members/'+user.uid).remove();
+}catch(e){}
+currentRoom=null;
+roomListener=null;
+memberListener=null;
+$('activeRoom').style.display='none';
+$('roomStatus').textContent='Ты покинул комнату.';
+if(showMessage)showPage('watchPage',document.querySelectorAll('nav button')[2]);
+}
+
+/* START */
+
+applySettings();
+loadMovies();
+initFirebase();
+</script>
+</body>
+</html>
